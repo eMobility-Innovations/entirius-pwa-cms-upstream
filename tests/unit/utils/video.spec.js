@@ -6,6 +6,7 @@ import {
   normalizeVideoValue,
   parseExternalId,
   uploadPercent,
+  videoLabel,
 } from "@/utils/video";
 
 const { LIBRARY, VIMEO, YOUTUBE } = VIDEO_SOURCES;
@@ -86,5 +87,19 @@ describe("isConverting and uploadPercent", () => {
     expect(uploadPercent({ loaded: 5, total: 4 })).toBe(100);
     expect(uploadPercent({ loaded: 5 })).toBe(0);
     expect(uploadPercent()).toBe(0);
+  });
+});
+
+describe("videoLabel", () => {
+  const translate = (key) => ({ "videos.source_library": "Library", "videos.source_vimeo": "Vimeo" })[key] ?? key;
+
+  it("names the source and the id of a stored value", () => {
+    expect(videoLabel({ source: "library", id: "intro" }, translate)).toBe("Library: intro");
+    expect(videoLabel({ source: "vimeo", id: "123456789" }, translate)).toBe("Vimeo: 123456789");
+  });
+
+  it("is empty for no or a broken value", () => {
+    expect(videoLabel(null, translate)).toBe("");
+    expect(videoLabel({ source: "other", id: "x" }, translate)).toBe("");
   });
 });

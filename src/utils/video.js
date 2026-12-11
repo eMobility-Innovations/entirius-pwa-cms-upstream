@@ -69,6 +69,12 @@ export function normalizeVideoValue(value) {
   return { source, id };
 }
 
+/** "Library: intro" / "Vimeo: 123456789" for a builder preview; "" for no or a broken value. */
+export function videoLabel(value, translate) {
+  const video = normalizeVideoValue(value);
+  return video ? `${translate(`videos.source_${video.source}`)}: ${video.id}` : "";
+}
+
 /** "1:05" / "1:02:05" from seconds; "" when unknown. */
 export function formatDuration(seconds) {
   if (seconds == null || Number.isNaN(Number(seconds))) return "";

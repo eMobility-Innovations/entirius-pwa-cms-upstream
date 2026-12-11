@@ -489,6 +489,9 @@
                               <p v-if="type === 'text'" class="fs-200">
                                 {{ sections[s_uid][prop] }}
                               </p>
+                              <p v-if="type === 'video'" class="fs-200">
+                                {{ videoLabel(sections[s_uid][prop], $t) }}
+                              </p>
                               <ImagesControllPreview
                                 v-if="type === 'images'"
                                 :value="sections[s_uid][prop]"
@@ -811,6 +814,9 @@
                                     <p v-if="type === 'text'">
                                       {{ tiles[t_uid][prop] }}
                                     </p>
+                                    <p v-if="type === 'video'">
+                                      {{ videoLabel(tiles[t_uid][prop], $t) }}
+                                    </p>
                                     <p
                                       v-if="type === 'wysiwyg'"
                                       v-html="sanitizeHtml(tiles[t_uid][prop])"
@@ -928,6 +934,7 @@ import HomeVariantSwitcher from "@/views/Builder/HomeVariantSwitcher.vue";
 import { pluralKey } from "@/utils/plural";
 import { usePageReadonly } from "@/composables/useReadonly";
 import { sanitizeHtml } from "@/utils/sanitizeHtml";
+import { videoLabel } from "@/utils/video";
 import { configOptionLabel, configSummaryItem } from "@/utils/configOptionLabel";
 
 export default {
@@ -1099,6 +1106,7 @@ export default {
   },
   methods: {
     sanitizeHtml,
+    videoLabel,
     // The author fields (EntitySearchPicker): the picker adds one author to a list, the Tags above it remove and
     // reorder; an author already in either list is not offered again.
     async searchAuthors(search) {
