@@ -55,6 +55,7 @@ import ImportChooseFile from "@/views/Stock/ImportChooseFile.vue";
 
 const ACCEPT = ".mp4,.mov,.m4v,.webm,.mkv,video/*";
 const PAYLOAD_TOO_LARGE = 413;
+const HAS_LETTER = /[a-z]/;
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -115,20 +116,32 @@ function buildForm() {
   return data;
 }
 
+const fieldError = (msg) => ({ status: "error", msg });
+
+// The server refuses a key (typed, or made from the title or file name) that is taken or has no letter; its English
+// reason is replaced by one message on the key field.
 function onError(err) {
   if (err?.code === "ERR_CANCELED") return;
   if ((err?.httpStatus ?? err?.response?.status) === PAYLOAD_TOO_LARGE) {
     formErrors.clearErrors();
-    formErrors.errors.file = { status: "error", msg: t("videos.too_large") };
+    formErrors.errors.file = fieldError(t("videos.too_large"));
     return;
   }
   formErrors.handleApiError(err);
+  if (formErrors.getFieldError("key")) formErrors.errors.key = fieldError(t("videos.key_refused"));
   if (!formErrors.hasErrors.value) notify.spawnNotification({ type: "negative", msg: formErrors.summary.value || t("notifications.error") });
 }
 
+function keyIsValid() {
+  if (props.videoKey || !form.key) return true;
+  if (!formErrors.validateFormats(form, { key: { format: "slug" } })) return false;
+  if (HAS_LETTER.test(form.key)) return true;
+  formErrors.errors.key = fieldError(t("videos.key_no_letter"));
+  return false;
+}
+
 async function submit() {
-  if (!file.value || uploading.value) return;
-  if (!props.videoKey && form.key && !formErrors.validateFormats(form, { key: { format: "slug" } })) return;
+  if (!file.value || uploading.value || !keyIsValid()) return;
   uploading.value = true;
   percent.value = 0;
   controller = new AbortController();

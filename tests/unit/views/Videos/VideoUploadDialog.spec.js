@@ -11,6 +11,7 @@ vi.mock("@/api/video/api", () => ({
 }));
 vi.mock("@/stores/notify", () => ({ useNotifyStore: () => notify }));
 
+import { t } from "@/i18n";
 import VideoUploadDialog from "@/views/Videos/VideoUploadDialog.vue";
 
 const ModalProbe = { name: "BasicModal", props: ["open", "title", "actions", "persistent"], template: "<div><slot /></div>" };
@@ -91,14 +92,24 @@ describe("VideoUploadDialog", () => {
   });
 
   it("puts the server's refusal on its field and stays open", async () => {
-    api.create.mockRejectedValue({ key: ["Key is already used"] });
+    api.create.mockRejectedValue({ key: ["Video key 'intro' is already taken"] });
     const wrapper = mountDialog();
     await pickAndFill(wrapper, { key: "intro" });
 
     await action(wrapper, "upload").onClick();
     await flushPromises();
-    expect(fieldError(wrapper, "videos.key")).toBe("Key is already used");
+    expect(fieldError(wrapper, "videos.key")).toBe(t("videos.key_refused"));
     expect(wrapper.emitted("close")).toBeUndefined();
+  });
+
+  it("refuses a typed key without a letter before sending the file", async () => {
+    const wrapper = mountDialog();
+    await pickAndFill(wrapper, { key: "2024" });
+
+    await action(wrapper, "upload").onClick();
+    await flushPromises();
+    expect(api.create).not.toHaveBeenCalled();
+    expect(fieldError(wrapper, "videos.key")).toBe(t("videos.key_no_letter"));
   });
 
   it("reads a 413 from the proxy as a file that is too large", async () => {
