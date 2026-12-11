@@ -47,7 +47,9 @@ describe("configs-kit", () => {
     const wrapper = await mountKit();
     const typeSelect = wrapper.findAllComponents(BasicSelect)[0];
 
-    expect(typeSelect.props("floatingLabel")).toBe("config.core_type");
+    // No `config.core_type` locale entry: the label comes from the client config entry.
+    const coreType = core_config.find(({ prop }) => prop === "core_type");
+    expect(typeSelect.props("floatingLabel")).toBe(coreType.label);
     expect(typeSelect.props("options").map(({ value }) => value)).toContain("section-hero-slider");
   });
 

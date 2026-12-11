@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { configOptionLabel, configSummaryItem } from "@/utils/configOptionLabel";
+import { configOptionLabel, configSummaryItem, translatedLabel } from "@/utils/configOptionLabel";
 
 const DICT = {
   "config_option.full_width": "Pełna szerokość",
@@ -34,5 +34,16 @@ describe("configSummaryItem", () => {
   it("keeps the prop's name for an option that needs it", () => {
     expect(configSummaryItem("Wyrównanie kafelka", "Lewo")).toBe("Wyrównanie kafelka: Lewo");
     expect(configSummaryItem(undefined, "Lewo")).toBe("Lewo");
+  });
+});
+
+describe("translatedLabel", () => {
+  it("prefers the locale entry", () => {
+    expect(translatedLabel(t, "config_option.full_width", "Width")).toBe("Pełna szerokość");
+  });
+
+  it("falls back to the client config label, then to the key", () => {
+    expect(translatedLabel(t, "prop.custom_field", "Custom field")).toBe("Custom field");
+    expect(translatedLabel(t, "prop.custom_field")).toBe("prop.custom_field");
   });
 });

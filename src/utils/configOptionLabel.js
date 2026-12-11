@@ -11,6 +11,13 @@ export function configOptionLabel(t, value, prop = null) {
   return "";
 }
 
+// The locale entry `key`, else `fallback` (a client config's own label), else the key: a client prop or config that
+// the locales do not know reads with its config label instead of "prop.<name>".
+export function translatedLabel(t, key, fallback = null) {
+  const translated = t(key);
+  return translated !== key ? translated : fallback || key;
+}
+
 // One item of a section's settings summary: "Wyrównanie kafelka: Lewo", but an option that already names its prop
 // stands alone ("Szerokość treści", not "Szerokość: Szerokość treści"; "Z marginesem").
 export function configSummaryItem(propLabel, valueLabel) {
