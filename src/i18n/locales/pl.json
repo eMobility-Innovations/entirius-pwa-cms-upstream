@@ -230,7 +230,13 @@
     "tiles_many": "{count} kafelków",
     "tiles_max": "maks. {max}",
     "tiles_over_max": "ponad limit {max}",
-    "copied": "Skopiowano"
+    "copied": "Skopiowano",
+    "unpublished_changes": "Zmiany nieopublikowane",
+    "unpublish": "Cofnij publikację",
+    "unpublish_title": "Cofnąć ostatnią publikację?",
+    "unpublish_msg": "Ostatnia publikacja zostanie wycofana. Sklep pokaże znowu poprzednią publikację, a jeśli to była jedyna, strony nie będzie w sklepie. Szkic zostaje bez zmian.",
+    "unpublished": "Ostatnia publikacja wycofana",
+    "unpublish_error": "Nie udało się wycofać publikacji"
   },
   "gallery": {
     "close": "Zamknij",
@@ -264,7 +270,9 @@
     "select_photo": "Zaznacz do AI",
     "images_selected": "zdjęć zaznaczonych",
     "ai_process": "AI: przetwórz zdjęcia",
-    "clear_selection": "Wyczyść zaznaczenie"
+    "clear_selection": "Wyczyść zaznaczenie",
+    "edit_alt": "Edytuj tekst alternatywny",
+    "alt_hint": "Działa w zdjęciach wybieranych od teraz. Strony, które już pokazują to zdjęcie, mają jego kopię z dawnym tekstem, dopóki zdjęcie nie zostanie w nich wybrane ponownie."
   },
   "videos": {
     "title": "Biblioteka wideo",
@@ -1703,7 +1711,17 @@
     "set_items": "Ustawione",
     "field_type": "Typ pola",
     "field_required": "Wymagalność",
-    "attribute": "Atrybut"
+    "attribute": "Atrybut",
+    "trace_outline": "Obrys produktu",
+    "trace_hint": "Liczy się ze zdjęcia: najlepiej kwadratowe zdjęcie produktu na jednolitym, jasnym tle.",
+    "trace_none": "Brak obrysu: wybierz zdjęcie wyżej.",
+    "trace_running": "Liczę obrys…",
+    "trace_tolerance": "Tolerancja tła (5-100)",
+    "trace_recompute": "Przelicz obrys",
+    "trace_error_load": "Nie udało się odczytać zdjęcia: serwer zdjęć musi wysyłać nagłówki CORS.",
+    "trace_error_empty": "Nie znaleziono produktu na zdjęciu: zmniejsz tolerancję tła.",
+    "trace_error": "Nie udało się policzyć obrysu.",
+    "trace_ready": "policzony ze zdjęcia"
   },
   "translations_modal": {
     "title": "Edytuj tłumaczenia",

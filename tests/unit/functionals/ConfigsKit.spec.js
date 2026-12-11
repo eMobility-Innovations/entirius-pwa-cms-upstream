@@ -61,3 +61,64 @@ describe("configs-kit", () => {
     expect(coreType.__value).toBe("section-hero-slider");
   });
 });
+
+// A section saved from the drawer replaces the stored one: keys no config field knows (another editor's data) ride along.
+describe("configs-kit — keys outside the config", () => {
+  const withDefaults = async (defaults) => {
+    handy.defaults = defaults;
+    const wrapper = await mountKit();
+    handy.pass_Asset.mockClear();
+    return wrapper;
+  };
+
+  it("keeps the edited element's unknown keys and drops the drawer's own", async () => {
+    const wrapper = await withDefaults({
+      doc_type: "static-page",
+      core_type: "section-hero-slider",
+      legacy_list: [{ a: 1 }],
+      __channels: ["default"],
+    });
+    wrapper.vm.pass_asset({});
+    const saved = handy.pass_Asset.mock.calls[0][0];
+    expect(saved).toMatchObject({ core_type: "section-hero-slider", legacy_list: [{ a: 1 }], reset: false });
+    expect(saved).not.toHaveProperty("__channels");
+    expect(saved).not.toHaveProperty("doc_type");
+    handy.defaults = { doc_type: "static-page" };
+  });
+
+  it("reads and writes a field by name, in the config or among the kept keys", async () => {
+    const wrapper = await withDefaults({ doc_type: "static-page", core_type: "section-hero-slider", outline: { size: 1 } });
+    const configProp = core_properties[0].prop;
+    wrapper.vm.setProp(configProp, "value");
+    expect(wrapper.vm.propValue(configProp)).toBe("value");
+    expect(wrapper.vm.propValue("outline")).toEqual({ size: 1 });
+
+    wrapper.vm.setProp("outline", { size: 2 });
+    wrapper.vm.pass_asset({});
+    expect(handy.pass_Asset.mock.calls[0][0].outline).toEqual({ size: 2 });
+
+    wrapper.vm.setProp("outline", null);
+    wrapper.vm.pass_asset({});
+    expect(handy.pass_Asset.mock.calls[1][0]).not.toHaveProperty("outline");
+    handy.defaults = { doc_type: "static-page" };
+  });
+});
+
+describe("configs-kit — yes / no values", () => {
+  it("loads and saves a stored false or 0, drops empty text and lists", async () => {
+    const [first, second, third] = core_properties.map(({ prop }) => prop);
+    handy.defaults = { doc_type: "static-page", core_type: "section-hero-slider", [first]: false, [second]: "" };
+    const wrapper = await mountKit();
+    expect(wrapper.vm.propValue(first)).toBe(false);
+
+    wrapper.vm.setProp(second, 0);
+    wrapper.vm.setProp(third, []);
+    handy.pass_Asset.mockClear();
+    wrapper.vm.pass_asset({});
+    const saved = handy.pass_Asset.mock.calls[0][0];
+    expect(saved[first]).toBe(false);
+    expect(saved[second]).toBe(0);
+    expect(saved).not.toHaveProperty(third);
+    handy.defaults = { doc_type: "static-page" };
+  });
+});

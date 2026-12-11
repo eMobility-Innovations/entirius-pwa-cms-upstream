@@ -230,7 +230,13 @@
     "tiles_many": "{count} tiles",
     "tiles_max": "max {max}",
     "tiles_over_max": "over the limit of {max}",
-    "copied": "Copied"
+    "copied": "Copied",
+    "unpublished_changes": "Unpublished changes",
+    "unpublish": "Unpublish",
+    "unpublish_title": "Unpublish the latest version?",
+    "unpublish_msg": "The latest publication is withdrawn. The storefront shows the previous publication again, or no page when this was the only one. The draft stays as it is.",
+    "unpublished": "Latest publication withdrawn",
+    "unpublish_error": "Could not withdraw the publication"
   },
   "gallery": {
     "close": "Close",
@@ -264,7 +270,9 @@
     "select_photo": "Select for AI",
     "images_selected": "images selected",
     "ai_process": "AI: process images",
-    "clear_selection": "Clear selection"
+    "clear_selection": "Clear selection",
+    "edit_alt": "Edit alternative text",
+    "alt_hint": "Applies where the photo is picked from now on. Pages that already show it keep a copy with the old text until the photo is picked there again."
   },
   "videos": {
     "title": "Video library",
@@ -1704,7 +1712,17 @@
     "set_items": "Set items",
     "field_type": "Field type",
     "field_required": "Required",
-    "attribute": "Attribute"
+    "attribute": "Attribute",
+    "trace_outline": "Product outline",
+    "trace_hint": "Computed from the photo: a square photo of the product on a uniform, light backdrop works best.",
+    "trace_none": "No outline: pick a photo above.",
+    "trace_running": "Computing the outline…",
+    "trace_tolerance": "Backdrop tolerance (5-100)",
+    "trace_recompute": "Recompute outline",
+    "trace_error_load": "The photo could not be read: the image server must send CORS headers.",
+    "trace_error_empty": "No product found in the photo: lower the backdrop tolerance.",
+    "trace_error": "Could not compute the outline.",
+    "trace_ready": "computed from the photo"
   },
   "translations_modal": {
     "title": "Edit Translations",

@@ -23,7 +23,7 @@ JSON configs in `__client/` drive the builder UI dynamically. `__client/` is git
 
 **Configs:** Structural properties with `_for` targeting (`section_configs` or `tile_configs`).
 
-**Props:** Content properties with controller types: `text`->BasicInput, `wysiwyg`->BasicWysiwyg, `dropdown`->Dropdown, `buttons`->ButtonsController, `images`->ImagesController, `group-fields`->GroupFieldsController, `date-picker`->BasicDatePicker, `video`->VideoController.
+**Props:** Content properties with controller types: `text`->BasicInput, `wysiwyg`->BasicWysiwyg, `dropdown`->Dropdown, `buttons`->ButtonsController, `images`->ImagesController, `group-fields`->GroupFieldsController, `date-picker`->BasicDatePicker, `video`->VideoController, `traced-image`->TracedImageController.
 
 **Document Types:** `static-page`, `blog-post`, `product-rich-content`, `category-rich-content`, `header`.
 
@@ -58,6 +58,32 @@ Variant strings must EXACTLY match `prop:value` format. Typos cause silent failu
 ```
 
 **Complex:** Same but with `"type": "group-fields"`, `"__value": []`, and `"related_options": "config-key"` pointing to `__props_options.json`.
+
+A field of a group (`__props_options.json` `fields`) takes the same types, plus:
+
+| Key | Effect |
+|---|---|
+| `"type": "group-fields"` + `"related_options": "<key>"` | a list inside each item (categories > questions > answers), edited in the item and saved with it |
+| `"show_if": {"<field>": ["<value>", null]}` | the field shows while the item's `<field>` holds a listed value (`null` = the item has no such field); hidden and empty, it is not saved |
+| `"exclusive": true` (switcher) | one item of the list at most has it on: saving an item with it on turns it off in the others |
+
+The list names each item after its first filled `text` field. An item is edited on a copy, so a dropped edit leaves
+the list as it was.
+
+**Section name in the builder:** `"header_label": true` on a text prop shows its value next to the section type in the
+section header (an editor-only name).
+
+**Keys outside the config:** saving a section or tile from the drawer replaces the stored element; keys no config prop
+knows (data of another editor, an older config) are kept unchanged.
+
+## Traced Image Prop
+
+`"type": "traced-image"` (handler `"traced-image": "TracedImageController"`) stores the outline of a product traced in
+the browser from a photo: `{ size, tolerance, silhouette, top, bottom }` (an SVG path, evenodd, on a `size` x `size`
+artboard, and its top and bottom). The photo is another prop of the element, one library image: `related_options`
+points to `{"image_prop": "image", "size": 800}` in `__props_options.json` (both optional, these are the defaults).
+Picking the photo writes both props; a new photo clears and recomputes the outline, and the tolerance of the backdrop
+colour (5-100) recomputes it on demand. The photo is read into a canvas, so the media host must send CORS headers.
 
 ## Video Prop
 
@@ -101,6 +127,8 @@ Vue components that handle configuration UI:
 - **GroupFieldsController** - Repeatable field groups
 - **ButtonsController** - Button configuration
 - **ImagesController** - Image selection/upload
+- **VideoController** - Video from the library, Vimeo or YouTube
+- **TracedImageController** - A photo and the product outline traced from it
 
 Located in: `src/configs/builder/components/`
 

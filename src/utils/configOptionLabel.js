@@ -24,3 +24,19 @@ export function configSummaryItem(propLabel, valueLabel) {
   if (!propLabel) return valueLabel;
   return valueLabel.toLocaleLowerCase().includes(propLabel.toLocaleLowerCase()) ? valueLabel : `${propLabel}: ${valueLabel}`;
 }
+
+// prop -> value -> the client config's own label of that option, from the `_for` option lists of the core and optional
+// configs: a section or tile type (`core_type`) or a list value the locales do not know reads with its config label
+// ("Slider", "yes") instead of the value read out. The first label of a value wins: options repeat per variant.
+export function clientOptionLabels(configs = []) {
+  const labels = {};
+  for (const { prop, _for } of configs) {
+    const lists = Object.values(_for || {}).filter(Array.isArray);
+    for (const { value, label } of lists.flat()) {
+      if (!label || value === undefined) continue;
+      labels[prop] ??= {};
+      labels[prop][String(value)] ??= label;
+    }
+  }
+  return labels;
+}

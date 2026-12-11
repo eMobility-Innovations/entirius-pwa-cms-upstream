@@ -271,6 +271,20 @@
                 }))
             "
           />
+          <!-- The traced photo is another field of the element (`image_prop` of the options, "image" by default). -->
+          <TracedImageController
+            class="fs-200 mt-5"
+            v-if="
+              props_handlers[type] === 'TracedImageController' &&
+              props_dependency_check('props', _for[processing_config_type])
+            "
+            :value="__value"
+            :label="tProp(prop, label)"
+            :config="propOptions(_for[processing_config_type])"
+            :image="propValue(tracedImageProp(_for[processing_config_type]))"
+            @onChange="setProp(prop, $event)"
+            @onImageChange="setProp(tracedImageProp(_for[processing_config_type]), $event)"
+          />
           <ButtonsController
             class="fs-200 mt-5"
             v-if="
@@ -417,6 +431,10 @@ import {
   isAllOptionsDisabled,
 } from "@/composables/useVariantMatching";
 import { useProductFetch } from "@/composables/useEntityFetch";
+
+// A field value worth saving: `false` and 0 are choices ("no" of a yes / no list), an empty text or list is not.
+const hasValue = (value) =>
+  value === false || value === 0 || (Boolean(value) && !(Array.isArray(value) && !value.length));
 export default {
   setup() {
     const notify = useNotifyStore();
@@ -435,6 +453,7 @@ export default {
       processing_config_type: "section_configs",
       skuManualMode: false,
       initialSnapshot: null,
+      kept_values: {},
     };
   },
 
@@ -485,6 +504,7 @@ export default {
         ...extract(this.core_config),
         ...extract(this.optional_config),
         ...extract(this.core_properties),
+        JSON.stringify(this.kept_values),
       ]);
     },
     checkDirty() {
@@ -626,19 +646,14 @@ export default {
       ];
 
       const _config = full_config.reduce((o, { prop = null, __value }) => {
-        if (
-          !__value ||
-          (typeof __value === "string" && !__value.length) ||
-          (Array.isArray(__value) && !__value.length)
-        )
-          return o;
-
+        if (!hasValue(__value)) return o;
         o[prop] = __value;
         return o;
       }, {});
 
       this.handy.isDirty = false;
       this.pass_Asset({
+        ...this.kept_values,
         ..._config,
         reset,
       });
@@ -650,6 +665,37 @@ export default {
         });
       this.open_Handykit({});
     },
+    // The edited element's keys that no config field knows (another editor's data, an older config): saving replaces
+    // the element, so they ride along unchanged instead of being dropped with it.
+    unknownKeys() {
+      const configs = [this.hidden_config, this.core_config, this.optional_config, this.core_properties];
+      const known = new Set(configs.flatMap((config) => config || []).map(({ prop }) => prop));
+      return Object.fromEntries(
+        Object.entries(this.defaults || {}).filter(([key]) => !known.has(key) && !key.startsWith("__") && key !== "reset")
+      );
+    },
+    propOptions(dependencies) {
+      return this.props_options?.[this.props_dependency_check("options", dependencies)] || {};
+    },
+    tracedImageProp(dependencies) {
+      return this.propOptions(dependencies).image_prop || "image";
+    },
+    // A field's value, a config field's or one the element keeps outside the config.
+    propValue(prop) {
+      const field = (this.core_properties || []).find((property) => property.prop === prop);
+      return field ? field.__value : this.kept_values[prop] ?? null;
+    },
+    setProp(prop, value) {
+      if ((this.core_properties || []).some((property) => property.prop === prop)) {
+        this.core_properties = this.core_properties.map((property) =>
+          property.prop === prop ? { ...property, __value: value } : property
+        );
+        return;
+      }
+      const { [prop]: _, ...kept } = this.kept_values;
+      this.kept_values = value === null || value === undefined ? kept : { ...kept, [prop]: value };
+      this.checkDirty();
+    },
     async set_configs({ type = "init" }) {
       const _defaults = this.defaults;
       const _options = this.options;
@@ -658,6 +704,7 @@ export default {
       this.processing_config_type = config_type;
       this.prevent_configuration = prevent_configuration;
 
+      this.kept_values = this.unknownKeys();
       if (!_defaults) return;
       const _configs = [
         "hidden_config",
@@ -673,7 +720,7 @@ export default {
             return {
               prop,
               ...rest,
-              __value: _defaults && _defaults[prop] ? _defaults[prop] : __value,
+              __value: hasValue(_defaults?.[prop]) ? _defaults[prop] : __value,
             };
           }
         );

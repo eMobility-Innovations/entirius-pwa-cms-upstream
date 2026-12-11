@@ -84,12 +84,7 @@
           </template>
 
           <template #cell-status="{ row }">
-            <StatusBadge
-              :label="
-                row.is_published ? $t('builder.published') : $t('builder.draft')
-              "
-              :tone="row.is_published ? 'positive' : 'info'"
-            />
+            <StatusBadge :label="$t(publicationState(row).label)" :tone="publicationState(row).tone" />
           </template>
 
           <template #cell-actions="{ row }">
@@ -182,6 +177,7 @@ const section_options = (value, look_for = null) => {
 import TranslateDialog from "@/components/TranslateDialog/index.vue";
 import { contentTranslateFns } from "./translateFns";
 import { formatDate } from "@/utils/format";
+import { publicationState } from "./publicationState";
 export default {
   setup() {
     const loader = useLoaderStore();
@@ -290,6 +286,7 @@ export default {
     },
   },
   methods: {
+    publicationState,
     formatDate,
     setLanguage(value) {
       if (value.toLowerCase() === this.language) return;

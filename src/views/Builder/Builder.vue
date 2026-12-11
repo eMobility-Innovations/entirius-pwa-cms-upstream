@@ -38,6 +38,12 @@
         <template #actions>
           <div v-if="!loading" class="builder-actions flex ai-ct jc-fe wrap gap-3">
             <StatusBadge v-if="isDirty" tone="warning" :dot="false" :label="$t('unsaved.changes')" />
+            <StatusBadge
+              v-if="publication"
+              :tone="publication.tone"
+              :label="$t(publication.label)"
+              data-testid="builder-publication"
+            />
             <ActionBar :actions="editorActions" />
           </div>
         </template>
@@ -65,6 +71,16 @@
       <template #default>
         <p>{{ $t("builder.confirm_msg") }}</p>
       </template>
+    </ConfirmDialog>
+    <ConfirmDialog
+      tone="danger"
+      :open="unpublish_modal"
+      :title="$t('builder.unpublish_title')"
+      :confirm-label="$t('builder.unpublish')"
+      @confirm="unpublish"
+      @cancel="unpublish_modal = false"
+    >
+      <p>{{ $t("builder.unpublish_msg") }}</p>
     </ConfirmDialog>
     <ConfirmDialog
       tone="danger"
@@ -280,7 +296,7 @@
           order: sections_order,
           inserts: sections_order.reduce((o, uid) => {
             const s = sections[uid] || {};
-            o[uid] = { title: s.title || null, core_type: s.core_type || null };
+            o[uid] = { title: s.title || null, core_type: s.core_type || null, label: typeLabel(s.core_type) };
             return o;
           }, {}),
         }"
@@ -395,6 +411,12 @@
                         <div class="section-title-wrap">
                           <p class="section-title fs-300 fw-600 t-secondary">
                             {{ typeLabel(sections[s_uid]["core_type"]) }}
+                            <span
+                              v-if="sectionHeaderName(s_uid)"
+                              class="t-body ml-2"
+                              data-testid="builder-section-name"
+                              >· {{ sectionHeaderName(s_uid) }}</span
+                            >
                             <span class="fs-200 t-muted fw-400 ml-2"
                               >· {{ tileCountLabel(s_uid) }}</span
                             >
@@ -488,6 +510,9 @@
                               </p>
                               <p v-if="type === 'text'" class="fs-200">
                                 {{ sections[s_uid][prop] }}
+                              </p>
+                              <p v-if="type === 'traced-image'" class="fs-200">
+                                {{ $t("controllers.trace_ready") }}
                               </p>
                               <p v-if="type === 'video'" class="fs-200">
                                 {{ videoLabel(sections[s_uid][prop], $t) }}
@@ -935,7 +960,8 @@ import { pluralKey } from "@/utils/plural";
 import { usePageReadonly } from "@/composables/useReadonly";
 import { sanitizeHtml } from "@/utils/sanitizeHtml";
 import { videoLabel } from "@/utils/video";
-import { configOptionLabel, configSummaryItem } from "@/utils/configOptionLabel";
+import { clientOptionLabels, configOptionLabel, configSummaryItem } from "@/utils/configOptionLabel";
+import { publicationState } from "./publicationState";
 
 export default {
   components: {
@@ -1016,11 +1042,21 @@ export default {
           ? [utility("document-options", "edit", this.$t("builder.document_options"), () =>
               this.$refs.documentConfigSetter?.$el?.click())]
           : []),
+        this.canPublish && this.uid && this.is_published && {
+          ...utility("unpublish", "hide", this.$t("builder.unpublish"), () => (this.unpublish_modal = true)),
+          mutates: true,
+          testid: "builder-unpublish",
+        },
         { key: "draft", role: "secondary", icon: "saveDraft", onClick: this.saveDraft,
           label: this.uid ? this.$t("builder.save_draw") : this.$t("builder.post_draw") },
         this.canPublish && { key: "publish", role: "primary", icon: "publish", onClick: this.saveAndPublish,
           label: this.$t("builder.publish_document"), disabled: !this.uid },
       ].filter(Boolean);
+    },
+    // Published, published with later draft changes, or draft only; none before the document exists.
+    publication() {
+      if (!this.uid || this.is_published === null) return null;
+      return publicationState({ is_published: this.is_published, is_up_to_date: this.is_up_to_date });
     },
     // R6, R7: the section order is an important action, so it gets a visible label next to the FAB.
     orderPill() {
@@ -1050,6 +1086,11 @@ export default {
       core_config: null,
       optional_config: null,
       core_properties: null,
+      client_option_labels: {},
+      // From the content API (null until loaded): a publication exists / the draft equals the latest one.
+      is_published: null,
+      is_up_to_date: null,
+      unpublish_modal: false,
       languages: null,
       // ------------------
       asset: null,
@@ -1190,10 +1231,17 @@ export default {
     },
     // The editor's name of a section or tile type (the one the type picker shows), else the core_type read out.
     typeLabel(coreType) {
-      return this.optionLabel(coreType) || this.formatCoreType(coreType);
+      return this.optionLabel(coreType, "core_type") || this.formatCoreType(coreType);
     },
+    // The section's own name next to its type: the value of the prop the client config marks `header_label`.
+    sectionHeaderName(s_uid) {
+      const prop = (this.core_properties || []).find(({ header_label }) => header_label)?.prop;
+      const name = prop ? this.sections[s_uid]?.[prop] : null;
+      return typeof name === "string" ? name.trim() : "";
+    },
+    // The locale's name of an option, else the client config's own label of it, else "".
     optionLabel(value, prop = null) {
-      return configOptionLabel(this.$t, value, prop);
+      return configOptionLabel(this.$t, value, prop) || this.client_option_labels?.[prop]?.[String(value)] || "";
     },
     // A section's tiles are edited here unless its type takes none (a slider fed by a category, a 0 cap).
     tilesAllowed(s_uid) {
@@ -1225,6 +1273,7 @@ export default {
         this.core_config = coreConfig.default;
         this.optional_config = optionalConfig.default;
         this.core_properties = coreProps.default;
+        this.client_option_labels = clientOptionLabels([...this.core_config, ...this.optional_config]);
 
         // Build props dictionary after loading configs
         this.props_dictionary = [
@@ -1638,13 +1687,10 @@ export default {
 
         this.$nextTick(() => this.snapshotFormState());
 
-        if (method === "post") {
+        const is_publishing = url.split("/").includes("published");
+        if (method === "post" && !is_publishing) {
           const { data = {} } = response;
-          const { content = [], uid = null } = data;
-          // check if PUBLISH
-          const is_publishing = url.split("/").includes("published");
-          if (is_publishing) return;
-          // -------------------------
+          const { uid = null } = data;
           this.uid = uid;
           this.$router.replace({
             name: "Builder",
@@ -1652,6 +1698,7 @@ export default {
             query: { lg: this.language },
           });
         }
+        if (!silent) await this.refreshPublication();
       } catch (error) {
         console.log("Error!", error);
         this.notify.spawnNotification({
@@ -1660,6 +1707,44 @@ export default {
           type: "negative",
         });
       }
+    },
+    // The publication flags only: a save or publish changes them, the editor's content stays as it is.
+    async refreshPublication() {
+      if (!this.uid) return;
+      try {
+        const { data: response } = await _METHOD_content({
+          method: "get",
+          url: `/${this.content_type}/${this.type}/${this.uid}/`,
+        });
+        const { is_published = null, is_up_to_date = null } = response?.data || {};
+        this.is_published = is_published;
+        this.is_up_to_date = is_up_to_date;
+      } catch (error) {
+        console.log("error ", error);
+      }
+    },
+    // Withdraws the latest publication: the storefront serves the previous one, or nothing when it was the only one.
+    async unpublish() {
+      this.unpublish_modal = false;
+      try {
+        await _METHOD_content({
+          method: "delete",
+          url: `/${this.content_type}/${this.type}/${this.uid}/published/`,
+        });
+        this.notify.spawnNotification({
+          title: this.$t("notifications.success"),
+          msg: this.$t("builder.unpublished"),
+          type: "informative",
+        });
+      } catch (error) {
+        console.log("Error!", error);
+        this.notify.spawnNotification({
+          title: this.$t("notifications.error"),
+          msg: this.$t("builder.unpublish_error"),
+          type: "negative",
+        });
+      }
+      await this.refreshPublication();
     },
     async GET_content({ url = null, method = "get" }) {
       try {
@@ -1685,7 +1770,11 @@ export default {
           authors: authorsData = [],
           co_authors: coAuthorsData = [],
           content_type: contentTypeSlug = "",
+          is_published = null,
+          is_up_to_date = null,
         } = data;
+        this.is_published = is_published;
+        this.is_up_to_date = is_up_to_date;
         const {
           document_configs = {},
           sections = {},

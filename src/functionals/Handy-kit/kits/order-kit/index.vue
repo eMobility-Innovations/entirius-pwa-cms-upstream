@@ -32,7 +32,7 @@
             </span>
             <div class="fg-1 min-w-0">
               <p class="fs-200 fw-600 t-body">
-                {{ inserts[uid]?.core_type ? typeLabel(inserts[uid].core_type) : "" }}
+                {{ inserts[uid]?.label || (inserts[uid]?.core_type ? typeLabel(inserts[uid].core_type) : "") }}
               </p>
               <p v-if="inserts[uid]?.title" class="fs-200 t-secondary mt-1 lc-1">
                 {{ inserts[uid].title }}
