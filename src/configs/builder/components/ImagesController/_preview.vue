@@ -5,7 +5,7 @@
     <div class="flex gap-1 relative">
       <div class="flex gap-1">
         <div
-          v-for="(v, k, i) in value"
+          v-for="(v, k, i) in slots"
           class="relative p-8 rounded b-default ov-h pointer shadow-down"
         >
           <img
@@ -60,6 +60,12 @@ export default {
       image_scale: null,
       scale_src: null,
     };
+  },
+  computed: {
+    // `{ desktop, mobile }` of an images field; a single library image (the photo of a traced-image field) shows as one.
+    slots() {
+      return typeof this.value?.image === "string" ? { image: this.value } : this.value;
+    },
   },
   methods: {
     resolveImageUrl(url) {

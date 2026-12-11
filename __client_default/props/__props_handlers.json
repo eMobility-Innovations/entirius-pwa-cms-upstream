@@ -8,5 +8,6 @@
   "date-picker": "BasicDatePicker",
   "switcher": "Switcher",
   "stance-switcher": "StanceSwitcher",
-  "video": "VideoController"
+  "video": "VideoController",
+  "traced-image": "TracedImageController"
 }
