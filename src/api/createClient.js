@@ -35,13 +35,13 @@ function sessionExpiredRedirect() {
 }
 
 // The unwrapped v2 body carries no HTTP status (a 409 reads INVALID_REQUEST) — keep it as a
-// non-enumerable `httpStatus` so callers can tell a conflict apart (isConflict).
+// non-enumerable `httpStatus` so callers can tell a conflict apart (isConflict). A body that is no object (a server's
+// HTML 404 page for a module it does not have) cannot carry it: the error itself is rejected, its status in `response`.
 export function rejectWithBody(err) {
   const body = err.response.data
-  if (body && typeof body === 'object') {
-    Object.defineProperty(body, 'httpStatus', { value: err.response.status, configurable: true })
-  }
-  return Promise.reject(body || err)
+  if (!body || typeof body !== 'object') return Promise.reject(err)
+  Object.defineProperty(body, 'httpStatus', { value: err.response.status, configurable: true })
+  return Promise.reject(body)
 }
 
 // The access gate's refusal (django-access): the v2 PERMISSION_DENIED envelope with one of the gate's issues.

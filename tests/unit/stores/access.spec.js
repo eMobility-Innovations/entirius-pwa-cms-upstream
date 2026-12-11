@@ -18,6 +18,7 @@ vi.mock("@/stores/munin", () => ({
 }));
 
 import { useAccessStore, REFRESH_INTERVAL_MS } from "@/stores/access";
+import { clientError } from "../helpers/clientError";
 
 const ME = {
   user: { id: 7, username: "viewer", is_staff: true, is_superuser: false },
@@ -87,6 +88,15 @@ describe("access store", () => {
     const unknown = useAccessStore();
     await unknown.ensureLoaded();
     expect(unknown.status).toBe("absent");
+  });
+
+  it("an HTML 404 page of a backend without munin and access is a missing module, not an error", async () => {
+    munin.loaded = false;
+    GET_Me.mockRejectedValue(await clientError(404, "<!DOCTYPE html><title>Page not found</title>"));
+    const access = useAccessStore();
+    await access.ensureLoaded();
+    expect(access.status).toBe("absent");
+    expect(access.can("content.media", "write")).toBe(true);
   });
 
   it("a non-staff `me` is no staff and can nothing", async () => {
