@@ -78,6 +78,13 @@
             />
             <IconButton icon="tag" size="sm" :label="$t('gallery.edit_tags')" @click="openTagEditor(image)" />
             <IconButton
+              icon="edit"
+              size="sm"
+              :label="$t('gallery.edit_alt')"
+              :data-testid="`gallery-edit-alt-${image.uid}`"
+              @click="openAltEditor(image)"
+            />
+            <IconButton
               icon="delete"
               size="sm"
               variant="danger"
@@ -148,6 +155,17 @@
           </div>
         </FormField>
       </div>
+    </BasicModal>
+
+    <BasicModal
+      :open="dialog === 'edit_alt'"
+      :title="$t('gallery.edit_alt')"
+      :actions="altEditorActions"
+      @update:open="closeDialog"
+    >
+      <FormField :label="$t('gallery.alt_text')" :hint="$t('gallery.alt_hint')">
+        <BasicInput v-model="alt_text" data-testid="gallery-alt-input" />
+      </FormField>
     </BasicModal>
 
     <BasicModal
@@ -227,10 +245,14 @@ import {
   _METHOD_content,
   DELETE_ImageTags,
   PUT_ImageTags,
+  PATCH_ImageMeta,
 } from "@/api/contentDB/api";
 import { useNotifyStore } from "@/stores/notify";
 import { slugBuilder } from "@/utils/normalizers/assets-normalizers";
 import { thumbnailOf } from "@/utils/thumbnail";
+
+// The image meta keys the content API accepts.
+const IMAGE_META_KEYS = ["alt", "fileName", "title", "caption"];
 import AiToolboxHint from "@/components/ConfigHealth/AiToolboxHint.vue";
 import { useAiWorkers } from "@/views/Pim/components/enrichment/useAiWorkers";
 
@@ -289,6 +311,8 @@ export default {
       isDraggingOver: false,
       uploading: false,
       tag_img_uid: "",
+      alt_image: null,
+      alt_text: "",
       edited_image_tags: null,
       // uids of the images picked for an AI run
       selected: [],
@@ -359,6 +383,12 @@ export default {
           disabled: !this.selected_tags.length,
           onClick: () => this.askDeleteTags(),
         },
+      ];
+    },
+    altEditorActions() {
+      return [
+        { key: "cancel", role: "secondary", label: this.$t("common.cancel"), onClick: () => this.closeDialog() },
+        { key: "save", role: "primary", label: this.$t("common.save"), onClick: () => this.saveImageAlt() },
       ];
     },
     tagEditorActions() {
@@ -465,6 +495,25 @@ export default {
       const { run } = this.confirm;
       this.confirm = null;
       run();
+    },
+    openAltEditor(image) {
+      this.openDialog("edit_alt");
+      this.alt_image = image;
+      this.alt_text = image.meta?.alt || "";
+    },
+    // The API replaces the whole meta and refuses keys it does not know: the stored text values of its keys are sent back.
+    async saveImageAlt() {
+      const { uid, meta } = this.alt_image;
+      const kept = Object.entries(meta || {}).filter(([key, value]) => IMAGE_META_KEYS.includes(key) && typeof value === "string");
+      this.closeDialog();
+      try {
+        await PATCH_ImageMeta({ uid, meta: { ...Object.fromEntries(kept), alt: this.alt_text.trim() || null } });
+        this.notify.spawnNotification({ msg: this.$t("notifications.success"), type: "positive" });
+        this.set_page({ page: this.current_view_page, limit: this.limit, reset: true });
+      } catch (err) {
+        console.error("[saveImageAlt]", err);
+        this.notify.spawnNotification({ msg: this.$t("notifications.error"), type: "negative" });
+      }
     },
     openTagEditor(image) {
       this.openDialog("edit_tags");

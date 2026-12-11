@@ -390,6 +390,11 @@ export const POST_ImageTags = async ({ label = "" }) => {
     label,
   });
 };
+// -- PATCH IMAGE META (alt, fileName, title, caption): the whole meta object, the API replaces it
+export const PATCH_ImageMeta = async ({ uid = "", meta = {} }) => {
+  const url = `${contentDb}/images/${uid}/`;
+  return api.patch(url, { meta });
+};
 // -- PUT IMAGE TAG
 export const PUT_ImageTags = async ({ uid = '', tags = [] }) => {
   const url = `${contentDb}/images/${uid}/`;

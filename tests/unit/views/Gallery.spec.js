@@ -3,9 +3,11 @@ import { mount, flushPromises } from "@vue/test-utils";
 
 const mockContent = vi.fn();
 const mockPutTags = vi.fn();
+const mockPatchMeta = vi.fn();
 vi.mock("@/api/contentDB/api", () => ({
   _METHOD_content: (...args) => mockContent(...args),
   PUT_ImageTags: (...args) => mockPutTags(...args),
+  PATCH_ImageMeta: (...args) => mockPatchMeta(...args),
   DELETE_ImageTags: vi.fn(),
 }));
 vi.mock("@/stores/notify", () => ({ useNotifyStore: () => ({ spawnNotification: vi.fn() }) }));
@@ -70,6 +72,7 @@ describe("Gallery", () => {
   beforeEach(() => {
     mockContent.mockReset().mockImplementation(async (arg) => answer(arg));
     mockPutTags.mockReset().mockResolvedValue({});
+    mockPatchMeta.mockReset().mockResolvedValue({});
     Object.assign(ai, { module: null, writable: true, usable: true });
   });
 
@@ -141,6 +144,28 @@ describe("Gallery", () => {
     wrapper.vm.setLimit(36);
     await flushPromises();
     expect(lastImagesQuery().params).toMatchObject({ page: 1, sort: "created_at", limit: 36 });
+  });
+
+  it("the alt editor sends the whole meta back with the new alt, without keys the API refuses", async () => {
+    const wrapper = await mountGallery();
+    wrapper.vm.openAltEditor({ ...IMAGE, meta: { fileName: "a.jpg", alt: "Old", legacy: "x", title: 3 } });
+    expect(wrapper.vm.dialog).toBe("edit_alt");
+    expect(wrapper.vm.alt_text).toBe("Old");
+    wrapper.vm.alt_text = "  A red jacket ";
+    await wrapper.vm.saveImageAlt();
+    await flushPromises();
+    expect(mockPatchMeta).toHaveBeenCalledWith({ uid: "img-1", meta: { fileName: "a.jpg", alt: "A red jacket" } });
+    expect(wrapper.vm.dialog).toBe(null);
+  });
+
+  it("an emptied alt is saved as none, and a failed save still closes the dialog", async () => {
+    const wrapper = await mountGallery();
+    mockPatchMeta.mockRejectedValueOnce(new Error("400"));
+    wrapper.vm.openAltEditor({ ...IMAGE, meta: null });
+    wrapper.vm.alt_text = " ";
+    await wrapper.vm.saveImageAlt();
+    expect(mockPatchMeta).toHaveBeenCalledWith({ uid: "img-1", meta: { alt: null } });
+    expect(wrapper.vm.dialog).toBe(null);
   });
 
   it("the tag editor saves the picked labels as the image's tag objects", async () => {
