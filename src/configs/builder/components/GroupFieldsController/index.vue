@@ -50,15 +50,12 @@
                       }
                     "
                   >
-                    <p>{{ $t("controllers.position") }}: {{ idx + 1 }}</p>
+                    <p class="lc-1">{{ itemLabel(element, idx) }}</p>
                     <div class="grid grid-col-2 gap-1">
                       <p
                         class="t-negative"
                         @click.stop="
-                          () => {
-                            editing = idx;
-                            on_delete(idx);
-                          }
+                          () => on_delete(idx)
                         "
                       >
                         {{ $t("common.delete") }}
@@ -87,9 +84,9 @@
         }"
       >
         <div
-          v-for="(field, key, index) in config['fields']"
+          v-for="(field, key, index) in visibleFields"
           :class="{
-            'gc-s-1 gc-e-4': ['BasicWysiwyg', 'VideoController'].includes(
+            'gc-s-1 gc-e-4': ['BasicWysiwyg', 'VideoController', 'GroupFieldsController'].includes(
               props_handlers[field.type]
             ),
           }"
@@ -134,6 +131,17 @@
               :key="`${force_refresh}-${index}`"
             />
           </div>
+          <!-- A group field of its own (a list in each item): it edits the item's list, the item's Save keeps it. -->
+          <GroupFieldsController
+            v-if="props_handlers[field.type] === 'GroupFieldsController'"
+            class="b-default rounded p-2"
+            :key="`nested-${key}-${editing}-${force_refresh}`"
+            :config="props_options[field.related_options] || {}"
+            :config-name="field.related_options"
+            :value="group[key] || []"
+            :label="tFieldLabel(key, field.label)"
+            @onChange="group[key] = $event"
+          />
           <VideoController
             v-if="props_handlers[field.type] === 'VideoController'"
             :value="group[key]"
@@ -155,9 +163,13 @@
 
 <script>
 import props_handlers from "@/../__client/props/__props_handlers";
+import props_options from "@/../__client/props/__props_options";
 import { useNotifyStore } from "@/stores/notify";
 import draggable from "vuedraggable";
+import { cloneDeep } from "lodash";
+import { exclusiveFieldsApplied, fieldShown, groupItemTitle, withoutHiddenEmpty } from "./groupFields";
 export default {
+  name: "GroupFieldsController",
   setup() {
     const notify = useNotifyStore();
     return { notify };
@@ -183,6 +195,7 @@ export default {
   data() {
     return {
       props_handlers,
+      props_options,
       mode: null,
       editing: null,
       group: null,
@@ -197,41 +210,40 @@ export default {
       const translated = this.$t(i18nKey);
       return translated !== i18nKey ? translated : fallback;
     },
+    itemLabel(item, idx) {
+      const title = groupItemTitle(this.config?.fields, item);
+      const position = `${this.$t("controllers.position")}: ${idx + 1}`;
+      return title ? `${position} · ${title}` : position;
+    },
     on_clear() {
-      const _config = { ...this.config };
-      const { fields = {}, group_rules = null } = _config;
-      const entries = Object.entries(fields);
-      entries.forEach(([key, config]) => {
-        if (!this.group) this.group = {};
-        this.group[key] = null;
-      });
+      const { fields = {}, group_rules = null } = this.config || {};
+      this.group = Object.fromEntries(Object.keys(fields).map((key) => [key, null]));
       this.group_rules = group_rules;
       this.editing = null;
       this.force_refresh += this.force_refresh;
       this.mode = null;
     },
+    // A new list every time: the edited value is the document's own data until the drawer applies it.
     set_group(group) {
-      const _value = this.value ?? [];
-      let allow = true;
-      if (this.mode === "add" && this.group_rules) {
-        const { max = null } = this.group_rules;
-
-        if (max && _value.length === max) {
-          this.notify.spawnNotification({
-            title: this.$t("controllers.max_group_size"),
-            type: "negative",
-          });
-          return;
-        }
+      const _value = [...(this.value ?? [])];
+      const { max = null } = this.group_rules || {};
+      if (this.mode === "add" && max && _value.length >= max) {
+        this.notify.spawnNotification({
+          title: this.$t("controllers.max_group_size"),
+          type: "negative",
+        });
+        return;
       }
-      this.mode === "add" ? _value.push(group) : (_value[this.editing] = group);
+      const item = withoutHiddenEmpty(this.config?.fields, group);
+      const index = this.mode === "add" ? _value.push(item) - 1 : this.editing;
+      _value[index] = item;
 
-      this.$emit("onChange", _value);
+      this.$emit("onChange", exclusiveFieldsApplied(this.config?.fields, _value, index));
       this.on_clear();
     },
+    // The item is edited on a copy: a dropped edit leaves the list as it was.
     on_edit(index) {
-      this.editing = index;
-      const _group = this.value[index];
+      const _group = this.value?.[index];
       if (!_group) {
         this.notify.spawnNotification({
           title: this.$t("notifications.error"),
@@ -240,27 +252,13 @@ export default {
         });
         return;
       }
-      this.group = _group;
+      this.editing = index;
+      this.group = cloneDeep(_group);
       this.mode = "edit";
-      return;
     },
-
     on_delete(index) {
-      let _value = this.value;
-      const _item = _value[this.editing];
-
-      if (!this.editing && !_item) {
-        this.notify.spawnNotification({
-          title: this.$t("notifications.error"),
-          msg: this.$t("notifications.unexpected_error"),
-          type: "negative",
-        });
-
-        return;
-      }
-
-      _value.splice(this.editing, 1);
-      this.$emit("onChange", _value);
+      if (!this.value?.[index]) return;
+      this.$emit("onChange", this.value.filter((_, idx) => idx !== index));
       this.on_clear();
     },
   },
@@ -268,6 +266,11 @@ export default {
     this.on_clear();
   },
   computed: {
+    // A field with `show_if` shows only while the item's other field holds one of the listed values.
+    visibleFields() {
+      const fields = this.config?.fields || {};
+      return Object.fromEntries(Object.entries(fields).filter(([, field]) => fieldShown(field, this.group)));
+    },
     value_cp: {
       get: function () {
         return this.value;
