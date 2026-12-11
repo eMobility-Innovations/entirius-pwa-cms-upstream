@@ -89,7 +89,7 @@
         <div
           v-for="(field, key, index) in config['fields']"
           :class="{
-            'gc-s-1 gc-e-4': ['BasicWysiwyg'].includes(
+            'gc-s-1 gc-e-4': ['BasicWysiwyg', 'VideoController'].includes(
               props_handlers[field.type]
             ),
           }"
@@ -134,6 +134,12 @@
               :key="`${force_refresh}-${index}`"
             />
           </div>
+          <VideoController
+            v-if="props_handlers[field.type] === 'VideoController'"
+            :value="group[key]"
+            :label="tFieldLabel(key, field.label)"
+            @onChange="group[key] = $event"
+          />
         </div>
       </div>
       <BasicButton

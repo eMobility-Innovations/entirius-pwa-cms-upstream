@@ -54,6 +54,7 @@ _**type:**_
 - images - **(ImagesController)**
 - group-fields - **(GroupFieldsController)**
 - date-picker - **(BasicDatePicker)**
+- video - **(VideoController)**: wartość `{ "source": "library" | "vimeo" | "youtube", "id": "..." }`; biblioteka tylko z modułem `video`
 
 > wartościami poszczególonych kontrolerów stają się skonfigurowane pola w propce **\_for** (opis poniżej).
 

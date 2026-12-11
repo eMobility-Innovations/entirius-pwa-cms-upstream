@@ -253,6 +253,24 @@
                 }))
             "
           />
+          <VideoController
+            class="fs-200 mt-5"
+            v-if="
+              props_handlers[type] === 'VideoController' &&
+              props_dependency_check('props', _for[processing_config_type])
+            "
+            :value="__value"
+            :label="tProp(prop)"
+            @onChange="
+              ($event) =>
+                (core_properties = core_properties.map((property) => {
+                  return {
+                    ...property,
+                    __value: property.prop === prop ? $event : property.__value,
+                  };
+                }))
+            "
+          />
           <ButtonsController
             class="fs-200 mt-5"
             v-if="

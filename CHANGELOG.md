@@ -6,6 +6,12 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Video library (Pages → Video library, module `video`: Munin or `VUE_APP_MODULES=video`): upload with progress and
+  cancel, replace a file under the same key, search and status filter, preview of the desktop and mobile files; a
+  converting video refreshes until it is ready or failed. Without the module the Pages panel is unchanged.
+- Page builder: a `video` prop type (`VideoController`, also in group fields) picks a library video, a Vimeo or a
+  YouTube film and stores `{ source, id }`; a pasted link is saved as its id. Delivery URLs come from the video API,
+  never from content.
 - The panel on a phone (390 × 844): PageHeader pins its actions (Save) to the top of the scroll and takes a `controls`
   slot; DataTable `mobile` rows show picture, name and SKU, a tap opens the row; BasicTabs give an overflowing tab row an
   "All sections" sheet; Pagination keeps five slots; bottom bar labels wrap to two lines (`shortLabelKey` for a shorter

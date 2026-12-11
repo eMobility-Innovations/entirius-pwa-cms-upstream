@@ -23,7 +23,7 @@ JSON configs in `__client/` drive the builder UI dynamically. `__client/` is git
 
 **Configs:** Structural properties with `_for` targeting (`section_configs` or `tile_configs`).
 
-**Props:** Content properties with controller types: `text`->BasicInput, `wysiwyg`->BasicWysiwyg, `dropdown`->Dropdown, `buttons`->ButtonsController, `images`->ImagesController, `group-fields`->GroupFieldsController, `date-picker`->BasicDatePicker.
+**Props:** Content properties with controller types: `text`->BasicInput, `wysiwyg`->BasicWysiwyg, `dropdown`->Dropdown, `buttons`->ButtonsController, `images`->ImagesController, `group-fields`->GroupFieldsController, `date-picker`->BasicDatePicker, `video`->VideoController.
 
 **Document Types:** `static-page`, `blog-post`, `product-rich-content`, `category-rich-content`, `header`.
 
@@ -58,6 +58,24 @@ Variant strings must EXACTLY match `prop:value` format. Typos cause silent failu
 ```
 
 **Complex:** Same but with `"type": "group-fields"`, `"__value": []`, and `"related_options": "config-key"` pointing to `__props_options.json`.
+
+## Video Prop
+
+A prop of `"type": "video"` (handler `"video": "VideoController"` in `__props_handlers.json`; a `__client/` made before
+the handler existed needs that line added) stores one video, also inside `group-fields`:
+
+```json
+{ "source": "library", "id": "intro-autumn" }
+{ "source": "vimeo", "id": "123456789" }
+{ "source": "youtube", "id": "aBcDeFgHi_1" }
+```
+
+`library` is a key of the video library (`/pages/videos`), offered only while the `video` module is on (Munin, or
+`VUE_APP_MODULES=video` without Munin); without it the field offers Vimeo and YouTube and keeps a stored library value
+read-only. A pasted Vimeo or YouTube link is saved as its id. The storefront resolves a library key through the public
+video API (`GET /api/video/v2/videos/<key>/`: desktop, mobile and poster URLs); content never holds a file URL, so the
+delivery host is a backend setting only. A second prop (for example `video_mobile`) gives a section its own mobile
+video from Vimeo or YouTube; a library video has its mobile file already.
 
 ## Environment Validation
 

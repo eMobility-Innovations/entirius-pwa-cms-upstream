@@ -12,7 +12,7 @@
     <input
       ref="fileInput"
       type="file"
-      accept=".csv"
+      :accept="accept"
       hidden
       @change="onChange"
     />
@@ -30,6 +30,7 @@ import { useControlAttrs } from "@/boots/FormField/useControlAttrs"
 
 defineProps({
   fileName: { type: String, default: "" },
+  accept: { type: String, default: ".csv" },
 })
 const emit = defineEmits(["select"])
 

@@ -71,3 +71,18 @@ describe("isNavActive — pages without an entry of their own", () => {
     ]);
   });
 });
+
+// The video library is an entry of Pages only with the `video` module: without it the Pages sidebar is unchanged.
+describe("filterNavRoutes — video library", () => {
+  const pagesRoutes = (modules) => panelEntries(modules, "pages").map((route) => route.route);
+
+  it("lists the video library with the video module", () => {
+    expect(pagesRoutes(["video"])).toContain("/pages/videos");
+  });
+
+  it("keeps the Pages entries as they were without it", () => {
+    const without = pagesRoutes([]);
+    expect(without).not.toContain("/pages/videos");
+    expect(pagesRoutes(["video"]).filter((route) => route !== "/pages/videos")).toEqual(without);
+  });
+});

@@ -49,6 +49,23 @@ describe("router meta.module guard", () => {
     expect(router.currentRoute.value.path).toBe("/promo/voucher/5");
   });
 
+  it("keeps the video library closed without the video module", async () => {
+    mockIsModuleEnabled.mockImplementation((key) => key !== "video");
+
+    await router.push("/pages/videos");
+
+    expect(router.currentRoute.value.path).toBe("/pages/content");
+    expect(mockIsModuleEnabled).toHaveBeenCalledWith("video");
+  });
+
+  it("opens the video library with the video module", async () => {
+    mockIsModuleEnabled.mockReturnValue(true);
+
+    await router.push("/pages/videos");
+
+    expect(router.currentRoute.value.path).toBe("/pages/videos");
+  });
+
   it("resolves the SSO callback without a session or panel check", async () => {
     mockIsPanelEnabled.mockReturnValue(false);
 

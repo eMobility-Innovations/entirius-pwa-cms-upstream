@@ -7,5 +7,6 @@
   "group-fields": "GroupFieldsController",
   "date-picker": "BasicDatePicker",
   "switcher": "Switcher",
-  "stance-switcher": "StanceSwitcher"
+  "stance-switcher": "StanceSwitcher",
+  "video": "VideoController"
 }

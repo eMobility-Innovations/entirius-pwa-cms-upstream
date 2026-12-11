@@ -49,7 +49,7 @@ path prefix and lazy-loaded (`() => import(...)`). Grouped by panel:
 | Path prefix | Views |
 |---|---|
 | `/` | Home (panel selector cards) |
-| `/pages/...`, `/gallery`, `/content-sets`, `/doc`, `/content`, `/layout-extender` | Builder, Gallery, ContentSets, Docs, Authors, LayoutExtenders/NavigationEditor (legacy paths redirect into `/pages/...`) |
+| `/pages/...`, `/gallery`, `/content-sets`, `/doc`, `/content`, `/layout-extender` | Builder, Gallery, Videos/VideoLibrary (`/pages/videos`, `meta.module: "video"`), ContentSets, Docs, Authors, LayoutExtenders/NavigationEditor (legacy paths redirect into `/pages/...`) |
 | `/pim/...` | ProductList/Create/Detail, CategoryList/Create/Detail, FeatureSetList/Edit, FeatureList/Edit, GapDefinitionList/Edit |
 | `/points/...` | PointList, PointEdit, TypeList |
 | `/forms/...` | ContactFormList/Detail, BookingList/Detail, LeadList/Detail |

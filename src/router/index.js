@@ -7,6 +7,7 @@ import { panels } from "@/configs/access";
 import { AREAS } from "@/configs/areas";
 import { ENRICHMENT_SETTINGS_TABS, buildNavRoutes, filterNavRoutes } from "@/components/Navigation/nav-routes";
 import { OUTBOUND_VERSION as OUTBOUND } from "@/utils/leadsOutbound";
+import { VIDEO_MODULE } from "@/utils/video";
 
 import Home from "../views/Home/index.vue";
 import rv_builds from "../views/Builder/index.vue";
@@ -65,6 +66,18 @@ const routes = [
       requiresAuth: true,
       titleKey: "nav.gallery",
       panel: "pages",
+      area: AREAS.CONTENT_MEDIA,
+    },
+  },
+  {
+    path: "/pages/videos",
+    name: "VideoLibrary",
+    component: () => import("../views/Videos/VideoLibrary.vue"),
+    meta: {
+      requiresAuth: true,
+      titleKey: "nav.videos",
+      panel: "pages",
+      module: VIDEO_MODULE,
       area: AREAS.CONTENT_MEDIA,
     },
   },

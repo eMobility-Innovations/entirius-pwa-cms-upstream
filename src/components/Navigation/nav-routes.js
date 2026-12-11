@@ -10,6 +10,7 @@
 // duplicating the route table.
 
 import { OUTBOUND_VERSION } from "@/utils/leadsOutbound";
+import { VIDEO_MODULE } from "@/utils/video";
 
 // The settings hubs of CRM and Outreach (one Settings.vue, `meta.panel` picks the hub): the sections behind the one
 // "Settings" entry of each panel; nav glyphs like the entries below, not icons.js meanings; `module` hides a section
@@ -115,6 +116,14 @@ export function buildNavRoutes() {
       icon: "image",
       query: {},
       app: ["pages"],
+    },
+    {
+      route: "/pages/videos",
+      labelKey: "nav.videos",
+      icon: "video",
+      query: {},
+      app: ["pages"],
+      requiresModule: VIDEO_MODULE,
     },
     {
       route: "/pages/content-sets",
