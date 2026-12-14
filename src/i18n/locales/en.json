@@ -304,6 +304,7 @@
     "upload_finishing": "Saving the file on the server…",
     "uploaded": "Uploaded {key}. Conversion has started.",
     "too_large": "The file is larger than the server accepts.",
+    "upload_broken": "The upload broke off before the server answered: check the connection; the file may also be larger than the server accepts.",
     "preview": "Preview",
     "desktop": "Desktop",
     "mobile": "Mobile",

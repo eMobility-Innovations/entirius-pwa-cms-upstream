@@ -45,7 +45,7 @@
 <script setup>
 // Upload of a new library video, or of a new file under an existing key (`videoKey`). The request shows its progress
 // and can be cancelled; the conversion runs on the server afterwards, so the dialog closes on the server's answer.
-import { computed, reactive, ref, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { t } from "@/i18n";
 import { useFormErrors } from "@/composables/useFormErrors";
 import { useNotifyStore } from "@/stores/notify";
@@ -102,11 +102,12 @@ function onFileSelect(picked) {
   formErrors.clearFieldError("file");
 }
 
-// Cancel during an upload aborts the request; the server keeps nothing of an aborted upload.
+// Cancel during an upload aborts the request; the server keeps nothing of an aborted upload. Leaving the page does too.
 function close() {
   if (uploading.value) controller?.abort();
   emit("close");
 }
+onBeforeUnmount(() => controller?.abort());
 
 function buildForm() {
   const data = new FormData();
@@ -118,15 +119,18 @@ function buildForm() {
 
 const fieldError = (msg) => ({ status: "error", msg });
 
+function fileError(msg) {
+  formErrors.clearErrors();
+  formErrors.errors.file = fieldError(msg);
+}
+
 // The server refuses a key (typed, or made from the title or file name) that is taken or has no letter; its English
-// reason is replaced by one message on the key field.
+// reason is replaced by one message on the key field. A connection that broke off without an answer (a proxy refusing
+// a large body often sends one the browser cannot read) goes on the file field too.
 function onError(err) {
   if (err?.code === "ERR_CANCELED") return;
-  if ((err?.httpStatus ?? err?.response?.status) === PAYLOAD_TOO_LARGE) {
-    formErrors.clearErrors();
-    formErrors.errors.file = fieldError(t("videos.too_large"));
-    return;
-  }
+  if ((err?.httpStatus ?? err?.response?.status) === PAYLOAD_TOO_LARGE) return fileError(t("videos.too_large"));
+  if (err?.code === "ERR_NETWORK") return fileError(t("videos.upload_broken"));
   formErrors.handleApiError(err);
   if (formErrors.getFieldError("key")) formErrors.errors.key = fieldError(t("videos.key_refused"));
   if (!formErrors.hasErrors.value) notify.spawnNotification({ type: "negative", msg: formErrors.summary.value || t("notifications.error") });

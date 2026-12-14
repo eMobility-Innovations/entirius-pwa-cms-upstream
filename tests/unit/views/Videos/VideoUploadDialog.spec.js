@@ -142,4 +142,30 @@ describe("VideoUploadDialog", () => {
     expect(wrapper.emitted("close")).toBeTruthy();
     expect(notify.spawnNotification).not.toHaveBeenCalled();
   });
+
+  it("puts a connection that broke off on the file field", async () => {
+    api.create.mockRejectedValue(Object.assign(new Error("Network Error"), { code: "ERR_NETWORK" }));
+    const wrapper = mountDialog();
+    await pickAndFill(wrapper);
+
+    await action(wrapper, "upload").onClick();
+    await flushPromises();
+    expect(fieldError(wrapper, "videos.file")).toBe(t("videos.upload_broken"));
+    expect(notify.spawnNotification).not.toHaveBeenCalled();
+  });
+
+  it("aborts the request when the dialog leaves the page during the upload", async () => {
+    let signal;
+    api.create.mockImplementation((form, options) => {
+      signal = options.signal;
+      return new Promise(() => {});
+    });
+    const wrapper = mountDialog();
+    await pickAndFill(wrapper);
+
+    action(wrapper, "upload").onClick();
+    await flushPromises();
+    wrapper.unmount();
+    expect(signal.aborted).toBe(true);
+  });
 });

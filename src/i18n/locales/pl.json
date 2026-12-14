@@ -304,6 +304,7 @@
     "upload_finishing": "Zapisywanie pliku na serwerze…",
     "uploaded": "Wgrano {key}. Konwersja ruszyła.",
     "too_large": "Plik jest większy, niż przyjmuje serwer.",
+    "upload_broken": "Wgrywanie przerwało się przed odpowiedzią serwera: sprawdź połączenie; plik może też być większy, niż przyjmuje serwer.",
     "preview": "Podgląd",
     "desktop": "Komputer",
     "mobile": "Telefon",
