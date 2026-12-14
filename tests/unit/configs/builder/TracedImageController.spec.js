@@ -93,4 +93,26 @@ describe("TracedImageController", () => {
     expect(wrapper.find("[data-testid='traced-image-error']").text()).toBe(t("controllers.trace_error_empty"));
     expect(wrapper.emitted("onChange")).toBeUndefined();
   });
+
+  it("the recompute button retraces the shown photo with the current tolerance", async () => {
+    traceImage.mockResolvedValue(TRACE);
+    const wrapper = mountWith({ image: IMAGE, value: { ...TRACE, tolerance: 40 } });
+    await wrapper.find("[data-testid='traced-image-retrace']").trigger("click");
+    await flushPromises();
+    expect(traceImage).toHaveBeenCalledWith("https://media.test/a-800.jpg", { tolerance: 40, size: 800 });
+    expect(wrapper.emitted("onChange")[0][0]).toEqual(TRACE);
+    expect(wrapper.find("[data-testid='traced-image-error']").exists()).toBe(false);
+  });
+
+  it("a photo removed while its outline is traced drops that outline", async () => {
+    let resolve;
+    traceImage.mockReturnValue(new Promise((r) => (resolve = r)));
+    const wrapper = mountWith({ image: IMAGE, value: TRACE });
+    wrapper.vm.retrace();
+    wrapper.findComponent({ name: "ImagesController" }).vm.$emit("onChange", null);
+    resolve(TRACE);
+    await flushPromises();
+    expect(wrapper.emitted("onChange")).toEqual([[null]]);
+    expect(wrapper.text()).not.toContain(t("controllers.trace_running"));
+  });
 });

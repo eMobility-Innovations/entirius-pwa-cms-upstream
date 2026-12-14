@@ -36,7 +36,7 @@
       <FormField :label="$t('controllers.trace_tolerance')">
         <NumberInput v-model="tolerance" :min="TOLERANCE_RANGE.min" :max="TOLERANCE_RANGE.max" />
       </FormField>
-      <BasicButton :disabled="tracing" data-testid="traced-image-retrace" @click="retrace">
+      <BasicButton :disabled="tracing" data-testid="traced-image-retrace" @click="retrace()">
         {{ $t("controllers.trace_recompute") }}
       </BasicButton>
     </div>
@@ -88,9 +88,12 @@ async function retrace(source = src.value) {
   }
 }
 
-// A new photo invalidates the outline at once: it is recomputed from the new photo, or cleared with it.
+// A new photo invalidates the outline at once: it is recomputed from the new photo, or cleared with it. Either way
+// a run still tracing the previous photo is dropped.
 function onImagePicked(images) {
   const picked = storedImage(images?.desktop || images?.mobile || null);
+  run++;
+  tracing.value = false;
   emit("onImageChange", picked);
   emit("onChange", null);
   error.value = null;
