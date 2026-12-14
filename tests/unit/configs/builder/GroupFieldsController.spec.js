@@ -116,6 +116,23 @@ describe("GroupFieldsController — nested groups", () => {
     expect(wrapper.find("[data-testid='group-inner-open']").exists()).toBe(false);
   });
 
+  it("a change of the outer item that rebuilds an open inner list does not keep the outer Save blocked", async () => {
+    const wrapper = mountWith({ value: value() });
+    wrapper.vm.on_edit(0);
+    await flushPromises();
+    const save = () => wrapper.findAll("[data-testid='group-item-save']").at(-1);
+    nested(wrapper)[0].vm.mode = "edit";
+    await flushPromises();
+    expect(save().attributes("disabled")).toBeDefined();
+
+    const outerSelect = wrapper.findAllComponents({ name: "BasicSelect" }).at(0);
+    outerSelect.vm.$emit("update:modelValue", "choice");
+    await flushPromises();
+    expect(nested(wrapper)[0].vm.mode).toBe(null);
+    expect(save().attributes("disabled")).toBeUndefined();
+    expect(wrapper.find("[data-testid='group-inner-open']").exists()).toBe(false);
+  });
+
   it("deletes an item only after the confirmation", async () => {
     const wrapper = mountWith({ value: value() });
     wrapper.vm.delete_index = 1;

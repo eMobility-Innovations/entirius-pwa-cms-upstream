@@ -289,6 +289,10 @@ export default {
   created() {
     this.on_clear();
   },
+  // A rebuild by the outer item drops an open item without the `mode` watcher, so the outer Save must hear it here.
+  beforeUnmount() {
+    if (this.mode) this.$emit("editing", false);
+  },
   watch: {
     mode(value) {
       this.$emit("editing", Boolean(value));
