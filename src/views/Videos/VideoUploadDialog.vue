@@ -51,7 +51,7 @@ import { useFormErrors } from "@/composables/useFormErrors";
 import { useNotifyStore } from "@/stores/notify";
 import { POST_Video, POST_VideoFile } from "@/api/video/api";
 import { VIDEO_KEY_MAX, VIDEO_TITLE_MAX, uploadPercent } from "@/utils/video";
-import ImportChooseFile from "@/views/Stock/ImportChooseFile.vue";
+import ImportChooseFile from "@/components/Files/ImportChooseFile.vue";
 
 const ACCEPT = ".mp4,.mov,.m4v,.webm,.mkv,video/*";
 const PAYLOAD_TOO_LARGE = 413;

@@ -87,7 +87,7 @@ import {
   parseExternalId,
 } from "@/utils/video";
 import VideoPickerDialog from "./VideoPickerDialog.vue";
-import VideoPreviewDialog from "@/views/Videos/VideoPreviewDialog.vue";
+import VideoPreviewDialog from "@/components/Videos/VideoPreviewDialog.vue";
 
 const PROVIDER_NAMES = { [SOURCES.VIMEO]: "Vimeo", [SOURCES.YOUTUBE]: "YouTube" };
 const WATCH_URLS = {

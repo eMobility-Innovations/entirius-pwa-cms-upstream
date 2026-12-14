@@ -99,7 +99,7 @@ import { formatDate } from "@/utils/format";
 import { VIDEO_STATUSES, VIDEO_STATUS_TONES, formatDuration, isConverting } from "@/utils/video";
 import { GET_Videos } from "@/api/video/api";
 import VideoUploadDialog from "./VideoUploadDialog.vue";
-import VideoPreviewDialog from "./VideoPreviewDialog.vue";
+import VideoPreviewDialog from "@/components/Videos/VideoPreviewDialog.vue";
 
 const PAGE_SIZE = 20;
 const POLL_MS = 5000;

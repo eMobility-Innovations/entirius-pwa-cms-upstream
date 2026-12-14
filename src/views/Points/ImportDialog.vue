@@ -47,7 +47,7 @@ import { useLoaderStore } from "@/stores/loader";
 import { useNotifyStore } from "@/stores/notify";
 import { GET_Types, POST_Import } from "@/api/deliverypoints/api";
 import { notifyApiError } from "@/composables/useNotify";
-import ImportChooseFile from "@/views/Stock/ImportChooseFile.vue";
+import ImportChooseFile from "@/components/Files/ImportChooseFile.vue";
 
 // The import is not routed (the service imports with `manage.py import_deliverypoints`); the dialog is kept for when
 // the panel opens it again.

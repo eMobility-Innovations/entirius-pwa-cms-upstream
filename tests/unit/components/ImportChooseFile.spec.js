@@ -3,7 +3,7 @@ import { defineComponent, h } from "vue";
 import { mount } from "@vue/test-utils";
 
 import FormField from "@/boots/FormField/index.vue";
-import ImportChooseFile from "@/views/Stock/ImportChooseFile.vue";
+import ImportChooseFile from "@/components/Files/ImportChooseFile.vue";
 
 // Plan 40 review: the visible "Choose file" button is the field's control — the label's `for` points at it, and its
 // name is the field label followed by its own text (label in name).

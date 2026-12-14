@@ -40,7 +40,7 @@
 import { useNotifyStore } from "@/stores/notify"
 import { POST_ImportCSV } from "@/api/stock/api"
 import { notifyApiError } from "@/composables/useNotify"
-import ImportChooseFile from "./ImportChooseFile.vue"
+import ImportChooseFile from "@/components/Files/ImportChooseFile.vue"
 
 export default {
   name: "ImportCSVModal",
