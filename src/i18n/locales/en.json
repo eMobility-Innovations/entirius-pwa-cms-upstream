@@ -1699,6 +1699,8 @@
     "set_url": "Set URL",
     "add_group": "Add group",
     "remove_group": "Remove group",
+    "remove_group_msg": "The item is removed with everything in it, its inner lists too.",
+    "save_inner_first": "Save or close the open inner item first: its change is not in this item yet.",
     "unlimited": "unlimited",
     "rtl_label": "Right to left (optional)",
     "rtl_tip": "Change order (icon vs text)",

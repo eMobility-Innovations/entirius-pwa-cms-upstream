@@ -6,10 +6,10 @@ const TITLE_MAX = 40;
 const isEmpty = (value) => value === null || value === undefined || value === "";
 
 // `show_if: { <field>: [<value>, ...] }`: the field shows while the item's other field holds a listed value; null in
-// the list matches an item without that field.
+// the list matches an item without that field. A single value is read as a list of one.
 export function fieldShown({ show_if = null } = {}, item = {}) {
   if (!show_if) return true;
-  return Object.entries(show_if).every(([key, values]) => values.includes(item?.[key] ?? null));
+  return Object.entries(show_if).every(([key, values]) => [values].flat().includes(item?.[key] ?? null));
 }
 
 // The item's first filled text field: "Position 2 · <title>" reads better than the position alone.

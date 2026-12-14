@@ -1,6 +1,6 @@
 // A group field inside a group field (categories > questions > answers) and the item edit working on a copy.
 import { describe, it, expect, vi } from "vitest";
-import { mount } from "@vue/test-utils";
+import { mount, flushPromises } from "@vue/test-utils";
 
 vi.mock("@/stores/notify", () => ({ useNotifyStore: () => ({ spawnNotification: vi.fn() }) }));
 vi.mock("@/../__client/props/__props_options", () => ({
@@ -32,6 +32,8 @@ const stubs = {
   VideoController: true,
   draggable: true,
   FormField: { props: ["label"], template: "<div><slot /></div>" },
+  BasicButton: { props: ["disabled"], emits: ["click"], template: "<button :disabled='disabled' @click=\"$emit('click')\"><slot /></button>" },
+  ConfirmDialog: { name: "ConfirmDialog", props: ["open"], emits: ["confirm", "cancel"], template: "<div v-if='open'><slot /></div>" },
 };
 const mountWith = (props) => mount(GroupFieldsController, { props: { config: CONFIG, ...props }, global: { stubs } });
 const nested = (wrapper) => wrapper.findAllComponents({ name: "GroupFieldsController" }).filter((c) => c.vm !== wrapper.vm);
@@ -86,5 +88,47 @@ describe("GroupFieldsController — nested groups", () => {
     wrapper.vm.on_edit(0);
     wrapper.vm.on_clear();
     expect(wrapper.vm.group).toEqual({ question: null, type: null, answers: null });
+  });
+
+  it("Close drops the edited copy, so the next new item starts empty", async () => {
+    const wrapper = mountWith({ value: value() });
+    wrapper.vm.on_edit(0);
+    await flushPromises();
+    await wrapper.find("[data-testid='group-item-toggle']").trigger("click");
+    expect(wrapper.vm.mode).toBe(null);
+    expect(wrapper.vm.group).toEqual({ question: null, type: null, answers: null });
+  });
+
+  it("an open inner item blocks the outer Save until it is saved or closed", async () => {
+    const wrapper = mountWith({ value: value() });
+    wrapper.vm.on_edit(0);
+    await flushPromises();
+    const save = () => wrapper.findAll("[data-testid='group-item-save']").at(-1);
+    nested(wrapper)[0].vm.mode = "edit";
+    await flushPromises();
+    expect(nested(wrapper)[0].emitted("editing").at(-1)).toEqual([true]);
+    expect(save().attributes("disabled")).toBeDefined();
+    expect(wrapper.find("[data-testid='group-inner-open']").exists()).toBe(true);
+
+    nested(wrapper)[0].vm.on_clear();
+    await flushPromises();
+    expect(save().attributes("disabled")).toBeUndefined();
+    expect(wrapper.find("[data-testid='group-inner-open']").exists()).toBe(false);
+  });
+
+  it("deletes an item only after the confirmation", async () => {
+    const wrapper = mountWith({ value: value() });
+    wrapper.vm.delete_index = 1;
+    await flushPromises();
+    const dialog = wrapper.findComponent({ name: "ConfirmDialog" });
+    dialog.vm.$emit("cancel");
+    await flushPromises();
+    expect(wrapper.emitted("onChange")).toBeUndefined();
+
+    wrapper.vm.delete_index = 1;
+    await flushPromises();
+    wrapper.findComponent({ name: "ConfirmDialog" }).vm.$emit("confirm");
+    expect(wrapper.emitted("onChange").at(-1)[0].map(({ uid }) => uid)).toEqual(["q1"]);
+    expect(wrapper.vm.delete_index).toBe(null);
   });
 });

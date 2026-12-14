@@ -20,6 +20,8 @@ describe("group field rules", () => {
     expect(fieldShown(FIELDS.answers, { type: "open" })).toBe(false);
     expect(fieldShown(FIELDS.note, { type: "open" })).toBe(true);
     expect(fieldShown(FIELDS.question, {})).toBe(true);
+    expect(fieldShown({ show_if: { type: "choice" } }, { type: "choice" })).toBe(true);
+    expect(fieldShown({ show_if: { type: "choice" } }, { type: "open" })).toBe(false);
   });
 
   it("names an item after its first filled text field, cut when long", () => {

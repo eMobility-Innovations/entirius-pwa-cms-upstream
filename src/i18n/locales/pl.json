@@ -1698,6 +1698,8 @@
     "set_url": "Ustaw URL",
     "add_group": "Dodaj grupę",
     "remove_group": "Usuń grupę",
+    "remove_group_msg": "Pozycja zostanie usunięta razem z całą zawartością, także z listami wewnątrz.",
+    "save_inner_first": "Najpierw zapisz albo zamknij otwartą pozycję wewnętrzną: jej zmiany nie ma jeszcze w tej pozycji.",
     "unlimited": "bez limitu",
     "rtl_label": "Od prawej do lewej (opcjonalne)",
     "rtl_tip": "Zmień kolejność (ikona vs tekst)",

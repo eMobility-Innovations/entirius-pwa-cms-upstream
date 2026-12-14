@@ -17,7 +17,8 @@
         <BasicButton
           :variant="mode ? 'primary' : 'secondary'"
           class="rounded fs-200"
-          @click="!mode ? (mode = 'add') : (mode = null)"
+          data-testid="group-item-toggle"
+          @click="mode ? on_clear() : (mode = 'add')"
         >
           {{ !mode ? $t('routes.set_new') : $t('common.close') }}
         </BasicButton>
@@ -52,14 +53,14 @@
                   >
                     <p class="lc-1">{{ itemLabel(element, idx) }}</p>
                     <div class="grid grid-col-2 gap-1">
-                      <p
-                        class="t-negative"
-                        @click.stop="
-                          () => on_delete(idx)
-                        "
-                      >
-                        {{ $t("common.delete") }}
-                      </p>
+                      <IconButton
+                        variant="danger"
+                        size="sm"
+                        icon="delete"
+                        :label="$t('common.delete')"
+                        data-testid="group-item-delete"
+                        @click="delete_index = idx"
+                      />
                       <p
                         class="t-muted dropdown-leaf-group-fields-controller"
                       >
@@ -141,6 +142,7 @@
             :value="group[key] || []"
             :label="tFieldLabel(key, field.label)"
             @onChange="group[key] = $event"
+            @editing="nested_editing = { ...nested_editing, [key]: $event }"
           />
           <VideoController
             v-if="props_handlers[field.type] === 'VideoController'"
@@ -150,14 +152,29 @@
           />
         </div>
       </div>
+      <p v-if="innerEditing" class="t-muted fs-200 mt-5 mb-0" data-testid="group-inner-open">
+        {{ $t("controllers.save_inner_first") }}
+      </p>
       <BasicButton
         variant="secondary"
         class="rounded mt-5"
+        :disabled="innerEditing"
+        data-testid="group-item-save"
         @click="set_group({ ...group })"
       >
         {{ mode === 'add' ? $t('controllers.add_group') : $t('common.save') }}
       </BasicButton>
     </div>
+    <ConfirmDialog
+      tone="danger"
+      :open="delete_index !== null"
+      :title="$t('controllers.remove_group')"
+      :confirm-label="$t('common.delete')"
+      @confirm="on_delete(delete_index)"
+      @cancel="delete_index = null"
+    >
+      <p>{{ $t("controllers.remove_group_msg") }}</p>
+    </ConfirmDialog>
   </div>
 </template>
 
@@ -170,6 +187,7 @@ import { cloneDeep } from "lodash";
 import { exclusiveFieldsApplied, fieldShown, groupItemTitle, withoutHiddenEmpty } from "./groupFields";
 export default {
   name: "GroupFieldsController",
+  emits: ["onChange", "editing"],
   setup() {
     const notify = useNotifyStore();
     return { notify };
@@ -201,6 +219,9 @@ export default {
       group: null,
       group_rules: null,
       force_refresh: 1,
+      delete_index: null,
+      // Inner group fields with an item open: their edit is not in `group` until that item is saved.
+      nested_editing: {},
     };
   },
   methods: {
@@ -220,6 +241,7 @@ export default {
       this.group = Object.fromEntries(Object.keys(fields).map((key) => [key, null]));
       this.group_rules = group_rules;
       this.editing = null;
+      this.nested_editing = {};
       this.force_refresh += this.force_refresh;
       this.mode = null;
     },
@@ -253,10 +275,12 @@ export default {
         return;
       }
       this.editing = index;
+      this.nested_editing = {};
       this.group = cloneDeep(_group);
       this.mode = "edit";
     },
     on_delete(index) {
+      this.delete_index = null;
       if (!this.value?.[index]) return;
       this.$emit("onChange", this.value.filter((_, idx) => idx !== index));
       this.on_clear();
@@ -265,7 +289,15 @@ export default {
   created() {
     this.on_clear();
   },
+  watch: {
+    mode(value) {
+      this.$emit("editing", Boolean(value));
+    },
+  },
   computed: {
+    innerEditing() {
+      return Object.values(this.nested_editing).some(Boolean);
+    },
     // A field with `show_if` shows only while the item's other field holds one of the listed values.
     visibleFields() {
       const fields = this.config?.fields || {};
