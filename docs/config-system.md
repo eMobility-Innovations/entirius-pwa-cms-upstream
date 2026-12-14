@@ -78,7 +78,8 @@ knows (data of another editor, an older config) are kept unchanged.
 
 ## Traced Image Prop
 
-`"type": "traced-image"` (handler `"traced-image": "TracedImageController"`) stores the outline of a product traced in
+`"type": "traced-image"` (handler `"traced-image": "TracedImageController"` in `__props_handlers.json`; a `__client/`
+made before the handler existed needs that line added) stores the outline of a product traced in
 the browser from a photo: `{ size, tolerance, silhouette, top, bottom }` (an SVG path, evenodd, on a `size` x `size`
 artboard, and its top and bottom). The photo is another prop of the element, one library image: `related_options`
 points to `{"image_prop": "image", "size": 800}` in `__props_options.json` (both optional, these are the defaults).

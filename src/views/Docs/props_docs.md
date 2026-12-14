@@ -55,6 +55,7 @@ _**type:**_
 - group-fields - **(GroupFieldsController)**
 - date-picker - **(BasicDatePicker)**
 - video - **(VideoController)**: wartość `{ "source": "library" | "vimeo" | "youtube", "id": "..." }`; biblioteka tylko z modułem `video`
+- traced-image - **(TracedImageController)**: wartość `{ size, tolerance, silhouette, top, bottom }`, obrys produktu ze zdjęcia z propki `image_prop`
 
 > wartościami poszczególonych kontrolerów stają się skonfigurowane pola w propce **\_for** (opis poniżej).
 
