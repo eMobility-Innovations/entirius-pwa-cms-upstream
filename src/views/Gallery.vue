@@ -250,11 +250,12 @@ import {
 import { useNotifyStore } from "@/stores/notify";
 import { slugBuilder } from "@/utils/normalizers/assets-normalizers";
 import { thumbnailOf } from "@/utils/thumbnail";
+import AiToolboxHint from "@/components/ConfigHealth/AiToolboxHint.vue";
+import { useAiWorkers } from "@/views/Pim/components/enrichment/useAiWorkers";
+import { notifyApiError } from "@/composables/useNotify";
 
 // The image meta keys the content API accepts.
 const IMAGE_META_KEYS = ["alt", "fileName", "title", "caption"];
-import AiToolboxHint from "@/components/ConfigHealth/AiToolboxHint.vue";
-import { useAiWorkers } from "@/views/Pim/components/enrichment/useAiWorkers";
 
 const PAGE_SIZES = [18, 36, 54];
 // Gallery images belong to no channel: the AI run names this one (the ContentDB adapter ignores it).
@@ -512,7 +513,7 @@ export default {
         this.set_page({ page: this.current_view_page, limit: this.limit, reset: true });
       } catch (err) {
         console.error("[saveImageAlt]", err);
-        this.notify.spawnNotification({ msg: this.$t("notifications.error"), type: "negative" });
+        notifyApiError(this.notify, err, this.$t("notifications.error"));
       }
     },
     openTagEditor(image) {

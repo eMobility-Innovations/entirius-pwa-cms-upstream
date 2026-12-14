@@ -963,6 +963,7 @@ import { sanitizeHtml } from "@/utils/sanitizeHtml";
 import { videoLabel } from "@/utils/video";
 import { clientOptionLabels, configOptionLabel, configSummaryItem } from "@/utils/configOptionLabel";
 import { publicationState } from "./publicationState";
+import { notifyApiError } from "@/composables/useNotify";
 
 export default {
   components: {
@@ -1743,11 +1744,7 @@ export default {
         });
       } catch (error) {
         console.log("Error!", error);
-        this.notify.spawnNotification({
-          title: this.$t("notifications.error"),
-          msg: this.$t("builder.unpublish_error"),
-          type: "negative",
-        });
+        notifyApiError(this.notify, error, this.$t("builder.unpublish_error"));
       }
       this.unpublish_modal = false;
       await this.refreshPublication();
