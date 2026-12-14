@@ -69,6 +69,26 @@ describe("Builder — publication", () => {
     expect(spawnNotification).toHaveBeenCalledWith(expect.objectContaining({ type: "informative" }));
   });
 
+  it("a second confirmation while the withdrawal runs sends no second DELETE", async () => {
+    let resolveDelete;
+    _METHOD_content.mockReset()
+      .mockReturnValueOnce(new Promise((r) => (resolveDelete = r)))
+      .mockResolvedValueOnce({ data: { data: { is_published: true, is_up_to_date: true } } });
+    const vm = editor({ unpublish_modal: true, unpublishing: false, notify: { spawnNotification: vi.fn() } });
+    vm.refreshPublication = Builder.methods.refreshPublication.bind(vm);
+    const first = Builder.methods.unpublish.call(vm);
+    expect(vm.unpublishing).toBe(true);
+    expect(vm.unpublish_modal).toBe(true);
+    const unpublishAction = Builder.computed.editorActions.call(vm).find(({ key }) => key === "unpublish");
+    expect(unpublishAction.disabled).toBe(true);
+    await Builder.methods.unpublish.call(vm);
+    resolveDelete({});
+    await first;
+    expect(_METHOD_content.mock.calls.filter(([req]) => req.method === "delete")).toHaveLength(1);
+    expect(vm.unpublishing).toBe(false);
+    expect(vm.unpublish_modal).toBe(false);
+  });
+
   it("a failed withdrawal says so and still re-reads the flags", async () => {
     _METHOD_content.mockReset().mockRejectedValueOnce(new Error("500")).mockResolvedValueOnce({
       data: { data: { is_published: true, is_up_to_date: true } },

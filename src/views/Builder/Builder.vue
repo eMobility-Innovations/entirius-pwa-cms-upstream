@@ -75,6 +75,7 @@
     <ConfirmDialog
       tone="danger"
       :open="unpublish_modal"
+      :loading="unpublishing"
       :title="$t('builder.unpublish_title')"
       :confirm-label="$t('builder.unpublish')"
       @confirm="unpublish"
@@ -1045,6 +1046,7 @@ export default {
         this.canPublish && this.uid && this.is_published && {
           ...utility("unpublish", "hide", this.$t("builder.unpublish"), () => (this.unpublish_modal = true)),
           mutates: true,
+          disabled: this.unpublishing,
           testid: "builder-unpublish",
         },
         { key: "draft", role: "secondary", icon: "saveDraft", onClick: this.saveDraft,
@@ -1091,6 +1093,7 @@ export default {
       is_published: null,
       is_up_to_date: null,
       unpublish_modal: false,
+      unpublishing: false,
       languages: null,
       // ------------------
       asset: null,
@@ -1724,8 +1727,10 @@ export default {
       }
     },
     // Withdraws the latest publication: the storefront serves the previous one, or nothing when it was the only one.
+    // One request at a time: each DELETE withdraws one more publication, so a second confirm waits for the flags.
     async unpublish() {
-      this.unpublish_modal = false;
+      if (this.unpublishing) return;
+      this.unpublishing = true;
       try {
         await _METHOD_content({
           method: "delete",
@@ -1744,7 +1749,9 @@ export default {
           type: "negative",
         });
       }
+      this.unpublish_modal = false;
       await this.refreshPublication();
+      this.unpublishing = false;
     },
     async GET_content({ url = null, method = "get" }) {
       try {
