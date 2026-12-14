@@ -435,6 +435,8 @@ import { useProductFetch } from "@/composables/useEntityFetch";
 // A field value worth saving: `false` and 0 are choices ("no" of a yes / no list), an empty text or list is not.
 const hasValue = (value) =>
   value === false || value === 0 || (Boolean(value) && !(Array.isArray(value) && !value.length));
+// Keys the builder adds to the drawer's defaults as context, never part of the edited element.
+const CONTEXT_KEYS = new Set(["doc_type", "section_core_type", "reset"]);
 export default {
   setup() {
     const notify = useNotifyStore();
@@ -671,7 +673,7 @@ export default {
       const configs = [this.hidden_config, this.core_config, this.optional_config, this.core_properties];
       const known = new Set(configs.flatMap((config) => config || []).map(({ prop }) => prop));
       return Object.fromEntries(
-        Object.entries(this.defaults || {}).filter(([key]) => !known.has(key) && !key.startsWith("__") && key !== "reset")
+        Object.entries(this.defaults || {}).filter(([key]) => !known.has(key) && !key.startsWith("__") && !CONTEXT_KEYS.has(key))
       );
     },
     propOptions(dependencies) {

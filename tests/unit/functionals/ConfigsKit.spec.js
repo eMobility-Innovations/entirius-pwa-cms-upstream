@@ -86,6 +86,23 @@ describe("configs-kit — keys outside the config", () => {
     handy.defaults = { doc_type: "static-page" };
   });
 
+  it("drops the builder's context keys also when the client's hidden config does not list them", async () => {
+    const wrapper = await withDefaults({
+      doc_type: "static-page",
+      section_core_type: "section-hero-slider",
+      core_type: "tile-a",
+      legacy_list: [1],
+    });
+    Object.assign(wrapper.vm, { hidden_config: [] });
+    await wrapper.vm.set_configs({});
+    wrapper.vm.pass_asset({});
+    const saved = handy.pass_Asset.mock.calls[0][0];
+    expect(saved).toMatchObject({ core_type: "tile-a", legacy_list: [1] });
+    expect(saved).not.toHaveProperty("doc_type");
+    expect(saved).not.toHaveProperty("section_core_type");
+    handy.defaults = { doc_type: "static-page" };
+  });
+
   it("reads and writes a field by name, in the config or among the kept keys", async () => {
     const wrapper = await withDefaults({ doc_type: "static-page", core_type: "section-hero-slider", outline: { size: 1 } });
     const configProp = core_properties[0].prop;
