@@ -76,6 +76,24 @@ describe("VideoLibrary", () => {
     expect(api.list).toHaveBeenCalledTimes(2);
   });
 
+  it("an older answer arriving last does not overwrite the rows of a newer request", async () => {
+    let answerPoll;
+    api.list.mockReset()
+      .mockResolvedValueOnce(page(video("intro", "processing")))
+      .mockReturnValueOnce(new Promise((r) => (answerPoll = r)))
+      .mockResolvedValueOnce(page(video("failed-one", "failed")));
+    vi.useFakeTimers();
+    const wrapper = mountLibrary();
+    await flushPromises();
+    await vi.advanceTimersByTimeAsync(5000);
+    wrapper.findComponent(SelectProbe).vm.$emit("update:modelValue", "failed");
+    await flushPromises();
+    answerPoll(page(video("intro", "ready")));
+    await flushPromises();
+    expect(wrapper.text()).toContain("failed-one");
+    expect(wrapper.text()).not.toContain("intro");
+  });
+
   it("opens the upload dialog for a new video and for a replaced file", async () => {
     const wrapper = mountLibrary();
     await flushPromises();

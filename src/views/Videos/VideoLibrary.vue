@@ -116,6 +116,7 @@ const uploadOpen = ref(false);
 const replaceKey = ref("");
 const previewVideo = ref(null);
 let pollTimer = null;
+let request = 0;
 let unmounted = false;
 
 const pages = computed(() => Math.ceil(total.value / PAGE_SIZE));
@@ -142,20 +143,29 @@ function schedulePoll() {
   if (rows.value.some((row) => isConverting(row.status))) pollTimer = setTimeout(() => fetchVideos(true), POLL_MS);
 }
 
+function listParams() {
+  const params = { page: page.value, page_size: PAGE_SIZE };
+  if (search.value) params.search = search.value;
+  if (statusFilter.value !== ALL) params.status = statusFilter.value;
+  return params;
+}
+
+// The quiet poll and a filter, search or page change can overlap: only the latest request writes the rows.
 async function fetchVideos(quiet = false) {
+  const current = ++request;
   if (!quiet) loading.value = true;
   try {
-    const params = { page: page.value, page_size: PAGE_SIZE };
-    if (search.value) params.search = search.value;
-    if (statusFilter.value !== ALL) params.status = statusFilter.value;
-    const { data } = await GET_Videos(params);
+    const { data } = await GET_Videos(listParams());
+    if (current !== request) return;
     rows.value = data.results || [];
     total.value = data.count || 0;
   } catch (err) {
-    if (!quiet) notifyApiError(notify, err, t("notifications.error"));
+    if (current === request && !quiet) notifyApiError(notify, err, t("notifications.error"));
   } finally {
-    loading.value = false;
-    schedulePoll();
+    if (current === request) {
+      loading.value = false;
+      schedulePoll();
+    }
   }
 }
 
