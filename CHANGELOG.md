@@ -12,6 +12,18 @@ All notable changes to this project will be documented in this file.
 - Page builder: a `video` prop type (`VideoController`, also in group fields) picks a library video, a Vimeo or a
   YouTube film and stores `{ source, id }`; a pasted link is saved as its id. Delivery URLs come from the video API,
   never from content.
+- Page builder: a `traced-image` prop type (`TracedImageController`) traces a product outline from a library photo in
+  the browser and stores `{ size, tolerance, silhouette, top, bottom }` next to the photo prop (`image_prop`); the
+  tolerance recomputes it on demand. The media host must send CORS headers. A `__client/` made before the handler
+  existed needs the `"traced-image"` line in `__props_handlers.json`.
+- Page builder: a group field can hold another group field (`related_options`), a field can show only for listed values
+  of a sibling (`show_if`) and a switcher can be on in one item of its list only (`exclusive`). Items are edited on a
+  copy, named by their first text field, deleted after a confirmation; the outer Save waits while an inner item is open.
+- Page builder and content list: the document reads Published, Draft or Unpublished changes; Unpublish withdraws the
+  latest publication after a confirmation (django-contentdb with `is_up_to_date` and `DELETE .../published/`).
+- Page builder: the section header shows the value of the field marked `header_label`; field, type and option labels
+  fall back to the client config labels instead of the raw key.
+- Gallery: edit the alt text of a library image.
 - The panel on a phone (390 × 844): PageHeader pins its actions (Save) to the top of the scroll and takes a `controls`
   slot; DataTable `mobile` rows show picture, name and SKU, a tap opens the row; BasicTabs give an overflowing tab row an
   "All sections" sheet; Pagination keeps five slots; bottom bar labels wrap to two lines (`shortLabelKey` for a shorter
@@ -69,6 +81,16 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- Page builder, all clients: a stored or default `false` or `0` is saved and loaded as a value (a yes / no switch, a
+  number list); before, it was dropped and the field came back with its default. A field with a default of `false` or
+  `0` is now saved explicitly on the next save of its section or tile, so a storefront that reads a missing key as
+  "on" (`x ?? true`, `'x' in obj`) may change for such elements.
+- Page builder, all clients: keys of a section or tile that no config field describes (another editor's data, an older
+  config) are kept on save instead of dropped; the builder's own context keys (`doc_type`, `section_core_type`) are
+  never saved.
+- API clients: an error response whose body is not JSON (a server's HTML 404 page) rejects the axios error with its
+  status in `response.status`; a JSON body is rejected as before, with `httpStatus`.
+- `ImportChooseFile` moved to `src/components/Files/`, `VideoPreviewDialog` to `src/components/Videos/`.
 - Toasts sit above the phone's bottom bar, and a new confirmation replaces the previous one (desktop too; errors and
   warnings stay). The tab row scrolls to the active tab.
 - A selectable DataTable that opens its rows (PIM products, Atlas products, Leads companies, promotions) ticks a row only
