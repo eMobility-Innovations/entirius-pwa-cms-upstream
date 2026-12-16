@@ -10,7 +10,8 @@ vi.mock("@/api/contentDB/api", () => ({
   PATCH_ImageMeta: (...args) => mockPatchMeta(...args),
   DELETE_ImageTags: vi.fn(),
 }));
-vi.mock("@/stores/notify", () => ({ useNotifyStore: () => ({ spawnNotification: vi.fn() }) }));
+const spawnNotification = vi.hoisted(() => vi.fn());
+vi.mock("@/stores/notify", () => ({ useNotifyStore: () => ({ spawnNotification }) }));
 const ai = vi.hoisted(() => ({ module: null, writable: true, usable: true }));
 vi.mock("@/views/Pim/components/enrichment/useAiWorkers", async () => {
   const { ref } = await import("vue");
@@ -72,7 +73,8 @@ describe("Gallery", () => {
   beforeEach(() => {
     mockContent.mockReset().mockImplementation(async (arg) => answer(arg));
     mockPutTags.mockReset().mockResolvedValue({});
-    mockPatchMeta.mockReset().mockResolvedValue({});
+    mockPatchMeta.mockReset().mockImplementation(async ({ uid, meta }) => ({ data: { data: { uid, meta } } }));
+    spawnNotification.mockReset();
     Object.assign(ai, { module: null, writable: true, usable: true });
   });
 
@@ -156,6 +158,20 @@ describe("Gallery", () => {
     await flushPromises();
     expect(mockPatchMeta).toHaveBeenCalledWith({ uid: "img-1", meta: { fileName: "a.jpg", alt: "A red jacket" } });
     expect(wrapper.vm.dialog).toBe(null);
+    expect(spawnNotification).toHaveBeenLastCalledWith(expect.objectContaining({ type: "positive" }));
+  });
+
+  it("a server that answers without the new alt (meta not stored) shows an error, not a success", async () => {
+    const wrapper = await mountGallery();
+    mockPatchMeta.mockResolvedValueOnce({ data: { data: { uid: "img-1", meta: { fileName: "a.jpg", alt: "Old" } } } });
+    wrapper.vm.openAltEditor({ ...IMAGE, meta: { fileName: "a.jpg", alt: "Old" } });
+    wrapper.vm.alt_text = "A red jacket";
+    const imageQueries = mockContent.mock.calls.length;
+    await wrapper.vm.saveImageAlt();
+    await flushPromises();
+    expect(spawnNotification).toHaveBeenCalledTimes(1);
+    expect(spawnNotification).toHaveBeenCalledWith({ msg: "gallery.alt_not_saved", type: "negative" });
+    expect(mockContent.mock.calls.length).toBe(imageQueries);
   });
 
   it("an emptied alt is saved as none, and a failed save still closes the dialog", async () => {

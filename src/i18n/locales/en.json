@@ -272,7 +272,8 @@
     "ai_process": "AI: process images",
     "clear_selection": "Clear selection",
     "edit_alt": "Edit alternative text",
-    "alt_hint": "Applies where the photo is picked from now on. Pages that already show it keep a copy with the old text until the photo is picked there again."
+    "alt_hint": "Applies where the photo is picked from now on. Pages that already show it keep a copy with the old text until the photo is picked there again.",
+    "alt_not_saved": "The server did not save the alternative text. Saving it needs a newer content module on the backend."
   },
   "videos": {
     "title": "Video library",

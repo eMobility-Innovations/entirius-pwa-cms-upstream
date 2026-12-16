@@ -23,7 +23,8 @@ All notable changes to this project will be documented in this file.
   latest publication after a confirmation (django-contentdb with `is_up_to_date` and `DELETE .../published/`).
 - Page builder: the section header shows the value of the field marked `header_label`; field, type and option labels
   fall back to the client config labels instead of the raw key.
-- Gallery: edit the alt text of a library image.
+- Gallery: edit the alt text of a library image. A django-contentdb that answers the save without the new alt (older
+  versions do not store image `meta`) gets an error instead of a success message.
 - The panel on a phone (390 × 844): PageHeader pins its actions (Save) to the top of the scroll and takes a `controls`
   slot; DataTable `mobile` rows show picture, name and SKU, a tap opens the row; BasicTabs give an overflowing tab row an
   "All sections" sheet; Pagination keeps five slots; bottom bar labels wrap to two lines (`shortLabelKey` for a shorter

@@ -503,12 +503,18 @@ export default {
       this.alt_text = image.meta?.alt || "";
     },
     // The API replaces the whole meta and refuses keys it does not know: the stored text values of its keys are sent back.
+    // An older contentdb answers 200 without storing meta, so the saved image in the response is checked.
     async saveImageAlt() {
       const { uid, meta } = this.alt_image;
       const kept = Object.entries(meta || {}).filter(([key, value]) => IMAGE_META_KEYS.includes(key) && typeof value === "string");
+      const alt = this.alt_text.trim() || null;
       this.closeDialog();
       try {
-        await PATCH_ImageMeta({ uid, meta: { ...Object.fromEntries(kept), alt: this.alt_text.trim() || null } });
+        const { data } = await PATCH_ImageMeta({ uid, meta: { ...Object.fromEntries(kept), alt } });
+        if ((data?.data?.meta?.alt ?? null) !== alt) {
+          this.notify.spawnNotification({ msg: this.$t("gallery.alt_not_saved"), type: "negative" });
+          return;
+        }
         this.notify.spawnNotification({ msg: this.$t("notifications.success"), type: "positive" });
         this.set_page({ page: this.current_view_page, limit: this.limit, reset: true });
       } catch (err) {

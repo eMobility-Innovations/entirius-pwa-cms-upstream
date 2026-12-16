@@ -272,7 +272,8 @@
     "ai_process": "AI: przetwórz zdjęcia",
     "clear_selection": "Wyczyść zaznaczenie",
     "edit_alt": "Edytuj tekst alternatywny",
-    "alt_hint": "Działa w zdjęciach wybieranych od teraz. Strony, które już pokazują to zdjęcie, mają jego kopię z dawnym tekstem, dopóki zdjęcie nie zostanie w nich wybrane ponownie."
+    "alt_hint": "Działa w zdjęciach wybieranych od teraz. Strony, które już pokazują to zdjęcie, mają jego kopię z dawnym tekstem, dopóki zdjęcie nie zostanie w nich wybrane ponownie.",
+    "alt_not_saved": "Serwer nie zapisał tekstu alternatywnego. Zapis wymaga nowszego modułu treści na backendzie."
   },
   "videos": {
     "title": "Biblioteka wideo",
