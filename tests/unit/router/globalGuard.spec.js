@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 
 // Characterization of the global router.beforeEach: every branch is judged by where the navigation ends
 // (currentRoute) and by the store side effects the user can feel, never by how the guard hands control on.
@@ -49,6 +49,10 @@ import router from "@/router";
 const at = () => router.currentRoute.value;
 
 describe("router.beforeEach", () => {
+  // Every beforeEach navigates to /ui; its lazy chunk (the whole component catalogue) is transformed on first use.
+  // Under a full parallel run that cold import alone took ~10 s, the hook timeout, so load it once here instead.
+  beforeAll(() => import("@/views/UiCatalogue/index.vue"), 60000);
+
   beforeEach(async () => {
     state.user = { isAuth: true, token: null };
     state.munin = { loaded: true };
