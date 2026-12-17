@@ -12,11 +12,14 @@
 import { computed, onBeforeUnmount, provide, ref, watchEffect } from "vue";
 import { useRoute } from "vue-router";
 import { t } from "@/i18n";
+import { envBanner } from "@/utils/envBanner";
 import PageHeader from "@/boots/PageHeader/index.vue";
 import { PAGE_HEADER_CLAIM } from "@/composables/pageHeader";
 import { useActiveNav, useBreadcrumbs, usePanels } from "@/composables/useNav";
 
 const APP_NAME = "Entirius CMS";
+// A deployment with VUE_APP_ENV_BANNER puts it first in the tab title: `[TEST] <page> · … · Entirius CMS`.
+const TITLE_PREFIX = envBanner() ? `[${envBanner()}] ` : "";
 
 const route = useRoute();
 const panels = usePanels();
@@ -44,9 +47,9 @@ provide(PAGE_HEADER_CLAIM, { claim: () => (claims.value += 1), release, crumbs, 
 
 watchEffect(() => {
   const page = claimedTitle.value || routeTitle.value;
-  document.title = [...new Set([page, panelLabel.value])].filter(Boolean).concat(APP_NAME).join(" · ");
+  document.title = TITLE_PREFIX + [...new Set([page, panelLabel.value])].filter(Boolean).concat(APP_NAME).join(" · ");
 });
-onBeforeUnmount(() => (document.title = APP_NAME));
+onBeforeUnmount(() => (document.title = TITLE_PREFIX + APP_NAME));
 </script>
 
 <style lang="scss" scoped>

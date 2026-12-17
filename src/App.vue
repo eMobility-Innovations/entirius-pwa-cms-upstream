@@ -4,6 +4,7 @@
     class="bg-page flex-column"
     :class="{ 'app--no-panel-nav': !showBottomBar }"
   >
+    <EnvBanner />
     <EnvMissing v-if="!envValid" :status="envStatus" />
     <StaffOnlyWall v-else-if="isAuth && !access.isStaff" />
     <router-view v-else-if="isAuth && isFullscreen" />
@@ -67,6 +68,7 @@ import { envStatus } from "@/utils/env-check";
 import { clearCompanyNames } from "@/utils/leadsCompanyNames";
 import "@/utils/client-config-check";
 import EnvMissing from "./components/EnvMissing.vue";
+import EnvBanner from "./components/Shell/EnvBanner.vue";
 import LoginWall from "./functionals/Login-wall/Login-wall.vue";
 import StaffOnlyWall from "./components/Access/StaffOnlyWall.vue";
 import Notifications from "./components/Notifications/Notifications.vue";
@@ -195,6 +197,7 @@ export default {
     }
   },
   components: {
+    EnvBanner,
     EnvMissing,
     Notifications,
     ShellPageHeader,

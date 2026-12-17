@@ -79,4 +79,16 @@ describe("ShellPageHeader", () => {
     await nextTick();
     expect(document.title).toBe(`Warehouse 5 · ${t("panels.points")} · Entirius CMS`);
   });
+
+  it("puts VUE_APP_ENV_BANNER first in the tab title when a deployment sets it", async () => {
+    vi.stubEnv("VUE_APP_ENV_BANNER", "TEST");
+    vi.resetModules();
+    const { default: Shell } = await import("@/components/Shell/ShellPageHeader.vue");
+    const wrapper = mount(Shell, { global: { stubs: { RouterLink } } });
+    await nextTick();
+    expect(document.title).toBe(`[TEST] ${t("dp.create_point")} · ${t("panels.points")} · Entirius CMS`);
+    wrapper.unmount();
+    expect(document.title).toBe("[TEST] Entirius CMS");
+    vi.unstubAllEnvs();
+  });
 });

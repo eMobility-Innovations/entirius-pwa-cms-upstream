@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- `VUE_APP_ENV_BANNER` (optional, default empty): a deployment that sets it shows the text in a sticky warning bar at
+  the top of every screen, the login included (`src/components/Shell/EnvBanner.vue`), and starts the browser tab title
+  with `[<text>] `. Meant for test and staging CMS instances, so nobody edits one believing it is production. Unset or
+  blank, the CMS renders exactly as before (pinned by `tests/unit/components/Shell/EnvBanner.spec.js` and the
+  `ShellPageHeader` title test).
+
 ## [3.11.0] (2026-12-12)
 
 ### Added
