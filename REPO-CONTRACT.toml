@@ -24,6 +24,7 @@ covers  = """
 The Vitest suite under tests/unit exercises stores, composables, API helpers, views and page
 components. The production build proves that the application still compiles. Playwright
 journeys under tests/e2e need a browser or a live backend; this gate does not claim them.
+Coverage is not measured by this gate.
 """
 coverage_floor = 80
 

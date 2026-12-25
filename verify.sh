@@ -5,9 +5,10 @@ cd "$(dirname "$0")"
 echo '== npm ci'
 npm ci
 echo '== unit tests'
-# On the runner's many cores Vitest starts so many workers at once that the first load of the
-# component catalogue takes over 10 s, the hook limit of tests/unit/router/globalGuard.spec.js
-# (measured 25.12.2026: 1 of 3621 tests red). Fewer workers, same tests, same limits.
+# Measured 25.12.2026 without a worker limit: 1 of 3621 tests red, a hook of
+# tests/unit/router/globalGuard.spec.js over its 10 s limit. Likely cause, not proven: many
+# workers at once slow the first load of the component catalogue. Same tests, same limits.
+# If it comes back, repair the slow load; do not lower the workers again.
 npm run test:unit -- --maxWorkers=12
 echo '== production build'
 # A public fixture, unless the caller supplies deployment settings.
