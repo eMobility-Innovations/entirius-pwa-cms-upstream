@@ -1,0 +1,33 @@
+# THE REPO CONTRACT — what this repo is, what it does, and what proves it.
+
+[repo]
+name         = "entirius-pwa-cms-upstream"
+what_it_is   = "The organisation's copy of upstream's Entirius admin CMS: a Vue 3 single-page app with a visual page builder and per-module panels."
+what_it_does = """
+Tracks upstream's CMS releases with the organisation's security updates on top. No guest runs
+it; the CMS in use is built from entirius-pwa-cms. When it goes stale, the next upstream
+release arrives with known vulnerable build tools.
+"""
+owner        = "eMobility-Innovations infrastructure — operator patryk"
+status       = "active"
+
+[rules]
+must = [
+  "package-lock.json is committed and verify.sh installs it with npm ci, so the gate tests exactly the locked dependency set",
+  "The production build compiles without any deployment's own settings (verify.sh uses a public fixture)",
+]
+
+[tests]
+command = "./verify.sh"
+suite   = "tests/unit"
+covers  = """
+The Vitest suite under tests/unit exercises stores, composables, API helpers, views and page
+components. The production build proves that the application still compiles. Playwright
+journeys under tests/e2e need a browser or a live backend; this gate does not claim them.
+Coverage is not measured by this gate.
+"""
+coverage_floor = 80
+
+[runner]
+# Python selects the gate client's helper environment; the application runs on Node.
+toolchains = ["node@22.24.0", "python@3.12"]
